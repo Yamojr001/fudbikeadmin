@@ -1,0 +1,37 @@
+import assert from 'node:assert/strict';
+import test from 'node:test';
+import { resolveApiUrl } from '../api';
+import { formatKoboToNaira, formatTimestamp } from '../format';
+
+test('formatKoboToNaira formats integer kobo amounts accurately without float drift', () => {
+  assert.equal(formatKoboToNaira(0), '₦0');
+  assert.equal(formatKoboToNaira(1000), '₦10');
+  assert.equal(formatKoboToNaira(350), '₦3.50');
+  assert.equal(formatKoboToNaira(150), '₦1.50');
+  assert.equal(formatKoboToNaira(20000), '₦200');
+  assert.equal(formatKoboToNaira(1250000), '₦12,500');
+  assert.equal(formatKoboToNaira(-1000), '-₦10');
+});
+
+test('formatTimestamp safely formats ISO timestamps and empty values', () => {
+  assert.equal(formatTimestamp(null), '—');
+  assert.equal(formatTimestamp(undefined), '—');
+  assert.equal(formatTimestamp('not-a-date'), 'not-a-date');
+  const formatted = formatTimestamp('2026-12-22T07:00:00.000Z');
+  assert.ok(formatted.length > 0 && formatted !== '—');
+});
+
+test('resolveApiUrl normalizes API routes, signed /api/v1 file links, and full URLs', () => {
+  assert.equal(
+    resolveApiUrl('https://cdn.fudbike.edu.ng/doc.png'),
+    'https://cdn.fudbike.edu.ng/doc.png',
+  );
+  assert.equal(
+    resolveApiUrl('/api/v1/files/biker-nin%2Ftest.png?expires=123&sig=abc'),
+    'http://127.0.0.1:4000/api/v1/files/biker-nin%2Ftest.png?expires=123&sig=abc',
+  );
+  assert.equal(
+    resolveApiUrl('/admin/finance/settlement'),
+    'http://127.0.0.1:4000/api/v1/admin/finance/settlement',
+  );
+});

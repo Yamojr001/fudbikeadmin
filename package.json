@@ -8,7 +8,8 @@
     "build": "next build",
     "start": "next start -p 3000",
     "lint": "next lint",
-    "typecheck": "tsc --noEmit"
+    "typecheck": "tsc --noEmit",
+    "test": "tsc --rootDir src --outDir .test-dist --module commonjs --target ES2022 --moduleResolution node --esModuleInterop --skipLibCheck src/lib/format.ts src/lib/api.ts src/lib/__tests__/admin-utils.test.ts && node --test .test-dist/lib/__tests__/admin-utils.test.js"
   },
   "dependencies": {
     "iconoir-react": "^7.11.0",
