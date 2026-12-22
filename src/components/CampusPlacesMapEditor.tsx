@@ -27,7 +27,7 @@ export interface CampusPlaceItem {
   isActive: boolean;
 }
 
-const FUD_CENTER: [number, number] = [11.7104, 9.3826];
+const FUD_CENTER: [number, number] = [11.707, 9.367];
 
 function createPlaceIcon(active: boolean, selected: boolean) {
   const fill = selected ? '#F5B301' : active ? '#0F6B3E' : '#83958C';

@@ -39,7 +39,9 @@ export function resolveApiUrl(path: string): string {
   return `${API_BASE}${path.startsWith('/') ? path : `/${path}`}`;
 }
 
-async function tryRefreshToken(): Promise<string | null> {
+let refreshInFlight: Promise<string | null> | null = null;
+
+async function performRefreshToken(): Promise<string | null> {
   if (typeof window === 'undefined') return null;
   const refreshToken = window.localStorage.getItem(REFRESH_TOKEN_KEY);
   if (!refreshToken) return null;
@@ -56,6 +58,19 @@ async function tryRefreshToken(): Promise<string | null> {
   const body = (await res.json()) as { accessToken: string; refreshToken: string };
   saveAdminTokens(body.accessToken, body.refreshToken);
   return body.accessToken;
+}
+
+/**
+ * Coalesces concurrent 401 token refreshes into a single in-flight request so parallel
+ * Promise.all fetches never trigger backend refresh-token reuse revocation.
+ */
+export function tryRefreshToken(): Promise<string | null> {
+  if (!refreshInFlight) {
+    refreshInFlight = performRefreshToken().finally(() => {
+      refreshInFlight = null;
+    });
+  }
+  return refreshInFlight;
 }
 
 export async function apiFetch<T>(

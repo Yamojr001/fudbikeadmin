@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { resolveApiUrl } from '../api';
+import { resolveApiUrl, tryRefreshToken } from '../api';
 import { formatKoboToNaira, formatTimestamp } from '../format';
 
 test('formatKoboToNaira formats integer kobo amounts accurately without float drift', () => {
@@ -34,4 +34,44 @@ test('resolveApiUrl normalizes API routes, signed /api/v1 file links, and full U
     resolveApiUrl('/admin/finance/settlement'),
     'http://127.0.0.1:4000/api/v1/admin/finance/settlement',
   );
+});
+
+test('tryRefreshToken coalesces parallel 401 refresh calls into one single request', async () => {
+  const store = new Map<string, string>([['fud_admin_refresh_token', 'rt-initial']]);
+  let fetchCount = 0;
+
+  const origWindow = (globalThis as Record<string, unknown>).window;
+  const origFetch = globalThis.fetch;
+
+  (globalThis as Record<string, unknown>).window = {
+    localStorage: {
+      getItem: (k: string) => store.get(k) ?? null,
+      setItem: (k: string, v: string) => store.set(k, v),
+      removeItem: (k: string) => store.delete(k),
+    },
+  };
+  globalThis.fetch = (async () => {
+    fetchCount += 1;
+    await new Promise((r) => setTimeout(r, 25));
+    return {
+      ok: true,
+      json: async () => ({ accessToken: 'new-access-jwt', refreshToken: 'rt-rotated' }),
+    } as Response;
+  }) as typeof fetch;
+
+  try {
+    const [a, b, c] = await Promise.all([
+      tryRefreshToken(),
+      tryRefreshToken(),
+      tryRefreshToken(),
+    ]);
+    assert.equal(fetchCount, 1);
+    assert.equal(a, 'new-access-jwt');
+    assert.equal(b, 'new-access-jwt');
+    assert.equal(c, 'new-access-jwt');
+    assert.equal(store.get('fud_admin_refresh_token'), 'rt-rotated');
+  } finally {
+    (globalThis as Record<string, unknown>).window = origWindow;
+    globalThis.fetch = origFetch;
+  }
 });

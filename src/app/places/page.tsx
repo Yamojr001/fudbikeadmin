@@ -44,7 +44,7 @@ const PLACE_CATEGORIES = [
   'OTHER',
 ] as const;
 
-const FUD_DEFAULT_COORDS = { lat: 11.7104, lng: 9.3826 };
+const FUD_DEFAULT_COORDS = { lat: 11.707, lng: 9.367 };
 
 export default function CampusPlacesAndFaresPage() {
   const { user } = useAdminAuth();
@@ -716,7 +716,7 @@ export default function CampusPlacesAndFaresPage() {
             <Search
               width={15}
               height={15}
-              className="absolute left-3 top-1/2 -translate-y-1/2 text-outline"
+              className="absolute left-3 top-1/2 -translate-y-1/2 text-muted"
               aria-hidden="true"
             />
             <input
@@ -786,7 +786,7 @@ export default function CampusPlacesAndFaresPage() {
                         className={`inline-flex px-2 py-0.5 rounded-sm text-xs font-semibold ${
                           place.isActive
                             ? 'bg-success-container text-on-success-container'
-                            : 'bg-background text-outline'
+                            : 'bg-background text-muted'
                         }`}
                       >
                         {place.isActive

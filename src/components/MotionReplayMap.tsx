@@ -273,37 +273,37 @@ export default function MotionReplayMap({
           {currentPoint && (
             <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2 text-xs">
               <div className="bg-surface border border-outline-variant rounded-sm px-2.5 py-1.5">
-                <span className="block text-outline">Timestamp</span>
+                <span className="block text-muted">Timestamp</span>
                 <span className="font-semibold text-on-surface tabular-nums">
                   {formatTimestamp(currentPoint.recordedAt)}
                 </span>
               </div>
               <div className="bg-surface border border-outline-variant rounded-sm px-2.5 py-1.5">
-                <span className="block text-outline">Coordinates (7dp)</span>
+                <span className="block text-muted">Coordinates (7dp)</span>
                 <span className="font-mono font-semibold text-on-surface tabular-nums">
                   {currentPoint.lat.toFixed(5)}, {currentPoint.lng.toFixed(5)}
                 </span>
               </div>
               <div className="bg-surface border border-outline-variant rounded-sm px-2.5 py-1.5">
-                <span className="block text-outline">Speed / State</span>
+                <span className="block text-muted">Speed / State</span>
                 <span className="font-semibold text-on-surface tabular-nums">
                   {(currentPoint.speedMps * 3.6).toFixed(1)} km/h · {currentPoint.motionState}
                 </span>
               </div>
               <div className="bg-surface border border-outline-variant rounded-sm px-2.5 py-1.5">
-                <span className="block text-outline">Step Delta</span>
+                <span className="block text-muted">Step Delta</span>
                 <span className="font-semibold text-on-surface tabular-nums">
                   +{currentPoint.distanceDeltaMeters.toFixed(1)} m
                 </span>
               </div>
               <div className="bg-surface border border-outline-variant rounded-sm px-2.5 py-1.5">
-                <span className="block text-outline">GPS Accuracy</span>
+                <span className="block text-muted">GPS Accuracy</span>
                 <span className="font-semibold text-on-surface tabular-nums">
                   ±{currentPoint.accuracyMeters.toFixed(1)} m
                 </span>
               </div>
               <div className="bg-surface border border-outline-variant rounded-sm px-2.5 py-1.5">
-                <span className="block text-outline">Heading / Role</span>
+                <span className="block text-muted">Heading / Role</span>
                 <span className="font-semibold text-on-surface tabular-nums">
                   {Math.round(currentPoint.headingDeg)}° · {currentPoint.role}
                 </span>

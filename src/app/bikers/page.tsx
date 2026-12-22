@@ -192,7 +192,7 @@ export default function BikersVerificationPage() {
           <Search
             width={15}
             height={15}
-            className="absolute left-3 top-1/2 -translate-y-1/2 text-outline"
+            className="absolute left-3 top-1/2 -translate-y-1/2 text-muted"
             aria-hidden="true"
           />
           <input
@@ -290,7 +290,7 @@ export default function BikersVerificationPage() {
                             Inspect KYC
                           </button>
                         ) : (
-                          <span className="text-xs text-outline">No uploads</span>
+                          <span className="text-xs text-muted">No uploads</span>
                         )}
                       </td>
                       <td className="px-5 py-3 text-right">
@@ -402,7 +402,7 @@ export default function BikersVerificationPage() {
                             className="max-h-full max-w-full object-contain rounded-sm"
                           />
                         ) : (
-                          <span className="text-xs text-outline">Not uploaded</span>
+                          <span className="text-xs text-muted">Not uploaded</span>
                         )}
                       </div>
                     </div>

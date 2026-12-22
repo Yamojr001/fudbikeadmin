@@ -364,7 +364,7 @@ export default function FinanceAndSettlementPage() {
                       <p className="font-medium text-on-surface">
                         {formatTimestamp(batch.settlementDate)}
                       </p>
-                      <p className="font-mono text-xs text-outline">{batch.id.slice(0, 12)}</p>
+                      <p className="font-mono text-xs text-muted">{batch.id.slice(0, 12)}</p>
                     </td>
                     <td className="px-4 py-3 text-right font-bold tabular-nums text-on-surface">
                       {formatKoboToNaira(batch.totalPoolKobo)}

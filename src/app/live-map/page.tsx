@@ -123,7 +123,7 @@ export default function LiveMapPage() {
             {loading ? '—' : busyOrHighZones}
           </p>
           {lastRefreshedAt && (
-            <p className="text-xs text-outline mt-1">Updated {formatTimestamp(lastRefreshedAt)}</p>
+            <p className="text-xs text-muted mt-1">Updated {formatTimestamp(lastRefreshedAt)}</p>
           )}
         </div>
       </section>

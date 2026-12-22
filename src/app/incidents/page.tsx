@@ -283,7 +283,7 @@ export default function SafetyIncidentsPage() {
                 <div className="mt-3 pt-2.5 border-t border-outline-variant">
                   <p className="text-xs font-semibold text-on-surface">Trusted Contacts</p>
                   {dossier.trip.student.trustedContacts.length === 0 ? (
-                    <p className="text-xs text-outline mt-1">None registered</p>
+                    <p className="text-xs text-muted mt-1">None registered</p>
                   ) : (
                     <ul className="mt-1 space-y-1">
                       {dossier.trip.student.trustedContacts.map((tc, i) => (
@@ -331,7 +331,7 @@ export default function SafetyIncidentsPage() {
                     </div>
                   </>
                 ) : (
-                  <p className="text-xs text-outline mt-2">No biker assigned to this trip.</p>
+                  <p className="text-xs text-muted mt-2">No biker assigned to this trip.</p>
                 )}
               </div>
 
@@ -506,7 +506,7 @@ export default function SafetyIncidentsPage() {
                     </td>
                     <td className="px-5 py-3">
                       <p className="font-semibold text-on-surface">{inc.tripSummary.route}</p>
-                      <p className="font-mono text-xs text-outline">
+                      <p className="font-mono text-xs text-muted">
                         Trip {inc.tripSummary.id.slice(0, 10)} · {inc.tripSummary.status}
                       </p>
                     </td>
@@ -529,7 +529,7 @@ export default function SafetyIncidentsPage() {
                           Break-Glass Inspect Trip
                         </button>
                       ) : (
-                        <span className="text-xs font-medium text-outline">
+                        <span className="text-xs font-medium text-muted">
                           Sealed (Resolved {formatTimestamp(inc.resolvedAt)})
                         </span>
                       )}

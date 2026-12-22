@@ -27,7 +27,7 @@ export interface DemandZonePoint {
   demandLevel: 'HIGH' | 'BUSY' | 'NORMAL' | string;
 }
 
-const FUD_CENTER: [number, number] = [11.7104, 9.3826];
+const FUD_CENTER: [number, number] = [11.707, 9.367];
 
 function createBikerIcon(onTrip: boolean, headingDeg: number, selected: boolean) {
   const bg = onTrip ? '#F5B301' : '#0F6B3E';

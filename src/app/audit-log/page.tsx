@@ -100,7 +100,7 @@ export default function AuditLogPage() {
           <Search
             width={15}
             height={15}
-            className="absolute left-3 top-1/2 -translate-y-1/2 text-outline"
+            className="absolute left-3 top-1/2 -translate-y-1/2 text-muted"
             aria-hidden="true"
           />
           <input
@@ -187,7 +187,7 @@ export default function AuditLogPage() {
                           {row.targetUserId && <span>target: {row.targetUserId.slice(0, 10)}</span>}
                         </div>
                       </td>
-                      <td className="px-4 py-3 text-right font-mono text-xs text-outline whitespace-nowrap">
+                      <td className="px-4 py-3 text-right font-mono text-xs text-muted whitespace-nowrap">
                         {row.ipAddress ?? '—'}
                       </td>
                     </tr>
