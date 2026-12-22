@@ -1,5 +1,6 @@
 import type { Metadata } from 'next';
 import { Plus_Jakarta_Sans, Unbounded } from 'next/font/google';
+import { AdminAuthProvider } from '@/components/AdminAuthProvider';
 import './globals.css';
 
 const unbounded = Unbounded({
@@ -17,7 +18,7 @@ const plusJakarta = Plus_Jakarta_Sans({
 export const metadata: Metadata = {
   title: 'FUD Campus Bike — Admin & Security Console',
   description:
-    'Federal University Dutse campus mobility operations, zone pricing, biker verification, and security oversight console.',
+    'Federal University Dutse campus mobility operations, satellite campus place mapping, zone pricing, biker verification, and security oversight console.',
 };
 
 export default function RootLayout({
@@ -27,7 +28,9 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="en" className={`${unbounded.variable} ${plusJakarta.variable}`}>
-      <body className="font-sans">{children}</body>
+      <body className="font-sans">
+        <AdminAuthProvider>{children}</AdminAuthProvider>
+      </body>
     </html>
   );
 }
