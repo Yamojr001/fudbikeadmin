@@ -52,6 +52,7 @@ export default function MotionReplayMap({
   const containerRef = useRef<HTMLDivElement | null>(null);
   const mapRef = useRef<L.Map | null>(null);
   const tileLayerRef = useRef<L.TileLayer | null>(null);
+  const labelLayerRef = useRef<L.LayerGroup | null>(null);
   const trailLayerRef = useRef<L.LayerGroup | null>(null);
   const cursorMarkerRef = useRef<L.Marker | null>(null);
 
@@ -88,7 +89,7 @@ export default function MotionReplayMap({
       center: [pickup.lat, pickup.lng],
       zoom: 16,
       maxZoom: 20,
-      minZoom: 13,
+      minZoom: 10,
       zoomControl: true,
     });
 
@@ -99,6 +100,7 @@ export default function MotionReplayMap({
       map.remove();
       mapRef.current = null;
       tileLayerRef.current = null;
+      labelLayerRef.current = null;
       trailLayerRef.current = null;
       cursorMarkerRef.current = null;
     };
@@ -108,6 +110,10 @@ export default function MotionReplayMap({
     const map = mapRef.current;
     if (!map) return;
     if (tileLayerRef.current) map.removeLayer(tileLayerRef.current);
+    if (labelLayerRef.current) {
+      map.removeLayer(labelLayerRef.current);
+      labelLayerRef.current = null;
+    }
 
     const url =
       layerMode === 'satellite'
@@ -116,10 +122,25 @@ export default function MotionReplayMap({
 
     tileLayerRef.current = L.tileLayer(url, {
       attribution:
-        layerMode === 'satellite' ? 'Esri World Imagery' : '&copy; OpenStreetMap contributors',
+        layerMode === 'satellite'
+          ? 'Esri World Imagery & Labels'
+          : '&copy; OpenStreetMap contributors',
       maxZoom: 20,
       maxNativeZoom: layerMode === 'satellite' ? 18 : 19,
     }).addTo(map);
+
+    if (layerMode === 'satellite') {
+      labelLayerRef.current = L.layerGroup([
+        L.tileLayer(
+          'https://services.arcgisonline.com/ArcGIS/rest/services/Reference/World_Transportation/MapServer/tile/{z}/{y}/{x}',
+          { maxZoom: 20, maxNativeZoom: 18, pane: 'overlayPane' },
+        ),
+        L.tileLayer(
+          'https://services.arcgisonline.com/ArcGIS/rest/services/Reference/World_Boundaries_and_Places/MapServer/tile/{z}/{y}/{x}',
+          { maxZoom: 20, maxNativeZoom: 18, pane: 'overlayPane' },
+        ),
+      ]).addTo(map);
+    }
   }, [layerMode]);
 
   // Draw pickup, dropoff, SOS beacon, polyline, and clickable motion breadcrumbs

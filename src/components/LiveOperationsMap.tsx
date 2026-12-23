@@ -17,6 +17,15 @@ export interface OnlineBikerLive {
   lastSeenAt: string;
 }
 
+export interface AnonymousUserDot {
+  lat: number;
+  lng: number;
+  accuracyMeters: number;
+  motionState: string;
+  onTrip: boolean;
+  lastSeenAt: string;
+}
+
 export interface DemandZonePoint {
   zoneId: string;
   code: string;
@@ -49,11 +58,15 @@ function createBikerIcon(onTrip: boolean, headingDeg: number, selected: boolean)
 
 export default function LiveOperationsMap({
   bikers,
+  anonymousUsers = [],
+  showAnonymousUsers = true,
   demandHeatmap,
   selectedBikerId,
   onSelectBiker,
 }: {
   bikers: OnlineBikerLive[];
+  anonymousUsers?: AnonymousUserDot[];
+  showAnonymousUsers?: boolean;
   demandHeatmap: DemandZonePoint[];
   selectedBikerId: string | null;
   onSelectBiker: (biker: OnlineBikerLive) => void;
@@ -63,6 +76,7 @@ export default function LiveOperationsMap({
   const tileLayerRef = useRef<L.TileLayer | null>(null);
   const labelLayerRef = useRef<L.LayerGroup | null>(null);
   const demandLayerRef = useRef<L.LayerGroup | null>(null);
+  const usersLayerRef = useRef<L.LayerGroup | null>(null);
   const bikersLayerRef = useRef<L.LayerGroup | null>(null);
   const onSelectRef = useRef(onSelectBiker);
 
@@ -84,6 +98,7 @@ export default function LiveOperationsMap({
     });
 
     demandLayerRef.current = L.layerGroup().addTo(map);
+    usersLayerRef.current = L.layerGroup().addTo(map);
     bikersLayerRef.current = L.layerGroup().addTo(map);
     mapRef.current = map;
 
@@ -93,6 +108,7 @@ export default function LiveOperationsMap({
       tileLayerRef.current = null;
       labelLayerRef.current = null;
       demandLayerRef.current = null;
+      usersLayerRef.current = null;
       bikersLayerRef.current = null;
     };
   }, []);
@@ -177,6 +193,25 @@ export default function LiveOperationsMap({
     }
   }, [demandHeatmap]);
 
+  // Render active users strictly as anonymous blue dots — zero name, email, phone, or tooltip PII
+  useEffect(() => {
+    const group = usersLayerRef.current;
+    if (!group) return;
+    group.clearLayers();
+    if (!showAnonymousUsers) return;
+
+    for (const userDot of anonymousUsers) {
+      L.circleMarker([userDot.lat, userDot.lng], {
+        radius: 5.5,
+        color: '#FFFFFF',
+        weight: 1.75,
+        fillColor: userDot.onTrip ? '#0284C7' : '#2563EB',
+        fillOpacity: 0.92,
+        interactive: false,
+      }).addTo(group);
+    }
+  }, [anonymousUsers, showAnonymousUsers]);
+
   useEffect(() => {
     const group = bikersLayerRef.current;
     if (!group) return;
@@ -240,6 +275,10 @@ export default function LiveOperationsMap({
         <span className="flex items-center gap-1.5">
           <span className="inline-block w-2.5 h-2.5 rounded-[2px] bg-accent border border-on-background" />
           On Active Trip
+        </span>
+        <span className="flex items-center gap-1.5">
+          <span className="inline-block w-2.5 h-2.5 rounded-full bg-[#2563EB] border border-surface" />
+          Active User (Anonymous Dot)
         </span>
         <span className="flex items-center gap-1.5">
           <span className="inline-block w-2.5 h-2.5 rounded-full bg-danger/50 border border-danger" />

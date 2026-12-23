@@ -4,7 +4,11 @@ import dynamic from 'next/dynamic';
 import React, { useCallback, useEffect, useState } from 'react';
 import { Refresh } from 'iconoir-react';
 import { AdminShell } from '@/components/AdminShell';
-import type { DemandZonePoint, OnlineBikerLive } from '@/components/LiveOperationsMap';
+import type {
+  AnonymousUserDot,
+  DemandZonePoint,
+  OnlineBikerLive,
+} from '@/components/LiveOperationsMap';
 import { apiFetch } from '@/lib/api';
 import { formatTimestamp } from '@/lib/format';
 
@@ -20,6 +24,8 @@ const LiveOperationsMap = dynamic(() => import('@/components/LiveOperationsMap')
 interface LiveMapResponse {
   onlineBikersCount: number;
   onlineBikers: OnlineBikerLive[];
+  anonymousUsersCount?: number;
+  anonymousUsers?: AnonymousUserDot[];
   demandHeatmap: DemandZonePoint[];
 }
 
@@ -28,6 +34,7 @@ export default function LiveMapPage() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [autoRefresh, setAutoRefresh] = useState(true);
+  const [showAnonymousUsers, setShowAnonymousUsers] = useState(true);
   const [selectedBikerId, setSelectedBikerId] = useState<string | null>(null);
   const [lastRefreshedAt, setLastRefreshedAt] = useState<string | null>(null);
 
@@ -58,6 +65,7 @@ export default function LiveMapPage() {
   }, [autoRefresh, loadSnapshot]);
 
   const bikers = snapshot?.onlineBikers ?? [];
+  const anonymousUsers = snapshot?.anonymousUsers ?? [];
   const demandHeatmap = snapshot?.demandHeatmap ?? [];
   const onTripCount = bikers.filter((b) => b.onTrip).length;
   const availableCount = bikers.length - onTripCount;
@@ -68,9 +76,18 @@ export default function LiveMapPage() {
   return (
     <AdminShell
       title="Live Campus Operations Map"
-      subtitle="Real-time verified biker telemetry, directional heading, and hourly zone demand heatmap"
+      subtitle="Real-time verified biker telemetry, anonymous user dots (zero PII), and hourly zone demand heatmap"
       actions={
         <>
+          <label className="inline-flex items-center gap-2 px-3 py-2 bg-surface border border-outline-variant rounded-md text-xs font-medium text-on-surface cursor-pointer select-none">
+            <input
+              type="checkbox"
+              checked={showAnonymousUsers}
+              onChange={(e) => setShowAnonymousUsers(e.target.checked)}
+              className="w-3.5 h-3.5 accent-primary"
+            />
+            User dots (anonymous)
+          </label>
           <label className="inline-flex items-center gap-2 px-3 py-2 bg-surface border border-outline-variant rounded-md text-xs font-medium text-on-surface cursor-pointer select-none">
             <input
               type="checkbox"
@@ -98,7 +115,7 @@ export default function LiveMapPage() {
       )}
 
       {/* Operational summary bar */}
-      <section className="grid grid-cols-2 lg:grid-cols-4 gap-4">
+      <section className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-4">
         <div className="bg-surface border border-outline-variant rounded-md p-4">
           <p className="text-xs font-semibold text-on-surface-variant">Online Bikers</p>
           <p className="font-metric text-2xl font-bold text-on-surface tabular-nums mt-1">
@@ -118,6 +135,13 @@ export default function LiveMapPage() {
           </p>
         </div>
         <div className="bg-surface border border-outline-variant rounded-md p-4">
+          <p className="text-xs font-semibold text-on-surface-variant">Active Users</p>
+          <p className="font-metric text-2xl font-bold text-[#2563EB] tabular-nums mt-1">
+            {loading ? '—' : anonymousUsers.length}
+          </p>
+          <p className="text-xs text-muted mt-1">Anonymous dots · No PII</p>
+        </div>
+        <div className="bg-surface border border-outline-variant rounded-md p-4">
           <p className="text-xs font-semibold text-on-surface-variant">Elevated Demand Zones</p>
           <p className="font-metric text-2xl font-bold text-on-surface tabular-nums mt-1">
             {loading ? '—' : busyOrHighZones}
@@ -131,6 +155,8 @@ export default function LiveMapPage() {
       {/* Interactive Live Operations Map */}
       <LiveOperationsMap
         bikers={bikers}
+        anonymousUsers={anonymousUsers}
+        showAnonymousUsers={showAnonymousUsers}
         demandHeatmap={demandHeatmap}
         selectedBikerId={selectedBikerId}
         onSelectBiker={(b) => setSelectedBikerId(b.bikerId)}
