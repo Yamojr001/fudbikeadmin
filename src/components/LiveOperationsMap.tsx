@@ -61,6 +61,7 @@ export default function LiveOperationsMap({
   const containerRef = useRef<HTMLDivElement | null>(null);
   const mapRef = useRef<L.Map | null>(null);
   const tileLayerRef = useRef<L.TileLayer | null>(null);
+  const labelLayerRef = useRef<L.LayerGroup | null>(null);
   const demandLayerRef = useRef<L.LayerGroup | null>(null);
   const bikersLayerRef = useRef<L.LayerGroup | null>(null);
   const onSelectRef = useRef(onSelectBiker);
@@ -90,6 +91,7 @@ export default function LiveOperationsMap({
       map.remove();
       mapRef.current = null;
       tileLayerRef.current = null;
+      labelLayerRef.current = null;
       demandLayerRef.current = null;
       bikersLayerRef.current = null;
     };
@@ -99,6 +101,10 @@ export default function LiveOperationsMap({
     const map = mapRef.current;
     if (!map) return;
     if (tileLayerRef.current) map.removeLayer(tileLayerRef.current);
+    if (labelLayerRef.current) {
+      map.removeLayer(labelLayerRef.current);
+      labelLayerRef.current = null;
+    }
 
     const url =
       layerMode === 'satellite'
@@ -107,10 +113,25 @@ export default function LiveOperationsMap({
 
     tileLayerRef.current = L.tileLayer(url, {
       attribution:
-        layerMode === 'satellite' ? 'Esri World Imagery' : '&copy; OpenStreetMap contributors',
+        layerMode === 'satellite'
+          ? 'Esri World Imagery & Labels'
+          : '&copy; OpenStreetMap contributors',
       maxZoom: 20,
       maxNativeZoom: layerMode === 'satellite' ? 18 : 19,
     }).addTo(map);
+
+    if (layerMode === 'satellite') {
+      labelLayerRef.current = L.layerGroup([
+        L.tileLayer(
+          'https://services.arcgisonline.com/ArcGIS/rest/services/Reference/World_Transportation/MapServer/tile/{z}/{y}/{x}',
+          { maxZoom: 20, maxNativeZoom: 18, pane: 'overlayPane' },
+        ),
+        L.tileLayer(
+          'https://services.arcgisonline.com/ArcGIS/rest/services/Reference/World_Boundaries_and_Places/MapServer/tile/{z}/{y}/{x}',
+          { maxZoom: 20, maxNativeZoom: 18, pane: 'overlayPane' },
+        ),
+      ]).addTo(map);
+    }
   }, [layerMode]);
 
   useEffect(() => {

@@ -150,6 +150,7 @@ export default function CampusPlacesMapEditor({
   const containerRef = useRef<HTMLDivElement | null>(null);
   const mapRef = useRef<L.Map | null>(null);
   const tileLayerRef = useRef<L.TileLayer | null>(null);
+  const labelLayerRef = useRef<L.LayerGroup | null>(null);
   const zonesLayerRef = useRef<L.LayerGroup | null>(null);
   const placesLayerRef = useRef<L.LayerGroup | null>(null);
   const draftLayerRef = useRef<L.LayerGroup | null>(null);
@@ -225,6 +226,7 @@ export default function CampusPlacesMapEditor({
       map.remove();
       mapRef.current = null;
       tileLayerRef.current = null;
+      labelLayerRef.current = null;
       zonesLayerRef.current = null;
       placesLayerRef.current = null;
       draftLayerRef.current = null;
@@ -248,6 +250,10 @@ export default function CampusPlacesMapEditor({
     if (tileLayerRef.current) {
       map.removeLayer(tileLayerRef.current);
     }
+    if (labelLayerRef.current) {
+      map.removeLayer(labelLayerRef.current);
+      labelLayerRef.current = null;
+    }
 
     const url =
       layerMode === 'satellite'
@@ -256,7 +262,7 @@ export default function CampusPlacesMapEditor({
 
     const attribution =
       layerMode === 'satellite'
-        ? 'Esri World Imagery'
+        ? 'Esri World Imagery & Labels'
         : '&copy; OpenStreetMap contributors';
 
     tileLayerRef.current = L.tileLayer(url, {
@@ -264,6 +270,19 @@ export default function CampusPlacesMapEditor({
       maxZoom: 20,
       maxNativeZoom: layerMode === 'satellite' ? 18 : 19,
     }).addTo(map);
+
+    if (layerMode === 'satellite') {
+      labelLayerRef.current = L.layerGroup([
+        L.tileLayer(
+          'https://services.arcgisonline.com/ArcGIS/rest/services/Reference/World_Transportation/MapServer/tile/{z}/{y}/{x}',
+          { maxZoom: 20, maxNativeZoom: 18, pane: 'overlayPane' },
+        ),
+        L.tileLayer(
+          'https://services.arcgisonline.com/ArcGIS/rest/services/Reference/World_Boundaries_and_Places/MapServer/tile/{z}/{y}/{x}',
+          { maxZoom: 20, maxNativeZoom: 18, pane: 'overlayPane' },
+        ),
+      ]).addTo(map);
+    }
   }, [layerMode]);
 
   // Render saved zone boundaries (both Polygon and Circle zones!)
