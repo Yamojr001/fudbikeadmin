@@ -1,9 +1,15 @@
 'use client';
 
 import { useRouter } from 'next/navigation';
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { useAdminAuth } from '@/components/AdminAuthProvider';
 import { FudBikeMark } from '@/components/AdminShell';
+
+function formatCountdown(totalSeconds: number): string {
+  const mins = Math.floor(totalSeconds / 60);
+  const secs = totalSeconds % 60;
+  return `${mins}:${String(secs).padStart(2, '0')}`;
+}
 
 export default function AdminLoginPage() {
   const router = useRouter();
@@ -11,17 +17,30 @@ export default function AdminLoginPage() {
   const [email, setEmail] = useState('superadmin@fudbike.edu.ng');
   const [code, setCode] = useState('');
   const [otpSent, setOtpSent] = useState(false);
+  const [resendSeconds, setResendSeconds] = useState(0);
   const [submitting, setSubmitting] = useState(false);
+  const [resending, setResending] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [info, setInfo] = useState<string | null>(null);
+
+  useEffect(() => {
+    if (!otpSent || resendSeconds <= 0) return;
+    const timer = window.setInterval(() => {
+      setResendSeconds((prev) => (prev > 1 ? prev - 1 : 0));
+    }, 1000);
+    return () => window.clearInterval(timer);
+  }, [otpSent, resendSeconds]);
 
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
     setSubmitting(true);
     setError(null);
+    setInfo(null);
     try {
       if (!otpSent) {
-        await requestOtp(email);
+        const res = await requestOtp(email);
         setOtpSent(true);
+        setResendSeconds(res.resendAfterSeconds || 60);
       } else {
         await verifyOtp(email, code);
         router.replace('/');
@@ -30,6 +49,23 @@ export default function AdminLoginPage() {
       setError(err instanceof Error ? err.message : 'Sign-in failed');
     } finally {
       setSubmitting(false);
+    }
+  }
+
+  async function handleResendOtp() {
+    if (resendSeconds > 0 || resending || submitting) return;
+    setResending(true);
+    setError(null);
+    setInfo(null);
+    try {
+      const res = await requestOtp(email);
+      setCode('');
+      setResendSeconds(res.resendAfterSeconds || 60);
+      setInfo(`A new 6-digit verification code was sent to ${email.trim()}.`);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Could not resend OTP');
+    } finally {
+      setResending(false);
     }
   }
 
@@ -68,6 +104,12 @@ export default function AdminLoginPage() {
           </div>
         )}
 
+        {info && (
+          <div className="p-3 rounded-md bg-success-container border border-primary/30 text-xs font-medium text-on-success-container">
+            {info}
+          </div>
+        )}
+
         <form onSubmit={handleSubmit} className="flex flex-col gap-4">
           <label className="flex flex-col gap-1.5">
             <span className="text-xs font-bold text-on-surface">Staff Email Address</span>
@@ -85,7 +127,7 @@ export default function AdminLoginPage() {
           {otpSent && (
             <label className="flex flex-col gap-1.5">
               <span className="text-xs font-bold text-primary">
-                6-Digit OTP sent to {email} (check API logs in local dev)
+                6-Digit OTP sent to {email}
               </span>
               <input
                 type="text"
@@ -103,7 +145,7 @@ export default function AdminLoginPage() {
 
           <button
             type="submit"
-            disabled={submitting}
+            disabled={submitting || resending}
             className="w-full h-11 bg-accent text-on-accent font-bold text-sm rounded-md hover:brightness-95 disabled:opacity-50 transition-all"
           >
             {submitting
@@ -114,17 +156,38 @@ export default function AdminLoginPage() {
           </button>
 
           {otpSent && (
-            <button
-              type="button"
-              onClick={() => {
-                setOtpSent(false);
-                setCode('');
-                setError(null);
-              }}
-              className="text-xs font-semibold text-on-surface-variant hover:text-on-surface"
-            >
-              Use a different email
-            </button>
+            <div className="flex items-center justify-between gap-2 pt-1">
+              <button
+                type="button"
+                disabled={resendSeconds > 0 || resending || submitting}
+                onClick={() => void handleResendOtp()}
+                className={`text-xs font-semibold tabular-nums transition-colors ${
+                  resendSeconds > 0 || resending
+                    ? 'text-muted cursor-not-allowed'
+                    : 'text-primary hover:underline'
+                }`}
+              >
+                {resending
+                  ? 'Resending OTP...'
+                  : resendSeconds > 0
+                    ? `Resend OTP in ${formatCountdown(resendSeconds)}`
+                    : 'Resend OTP'}
+              </button>
+
+              <button
+                type="button"
+                onClick={() => {
+                  setOtpSent(false);
+                  setResendSeconds(0);
+                  setCode('');
+                  setError(null);
+                  setInfo(null);
+                }}
+                className="text-xs font-semibold text-on-surface-variant hover:text-on-surface"
+              >
+                Use a different email
+              </button>
+            </div>
           )}
         </form>
       </div>

@@ -13,6 +13,8 @@ interface OverviewResponse {
     ridesToday: number;
     ridesYesterday: number;
     activeBikersCount: number;
+    activeUsersCount?: number;
+    anonymousUsersCount?: number;
     verifiedBikersTotal: number;
     appFeeTodayKobo: number;
     openIncidentsCount: number;
@@ -143,8 +145,8 @@ export default function OverviewDashboardPage() {
         </div>
       ) : data ? (
         <>
-          {/* 4 Operational KPI Cards */}
-          <section className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+          {/* 5 Operational KPI Cards */}
+          <section className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4">
             <article className="bg-surface border border-outline-variant rounded-md p-4 flex flex-col justify-between gap-2">
               <div className="flex items-center justify-between text-on-surface-variant">
                 <span className="text-xs font-bold">Rides Today</span>
@@ -159,6 +161,24 @@ export default function OverviewDashboardPage() {
                 <p className="text-xs font-medium text-primary mt-1 tabular-nums">
                   {data.kpis.ridesYesterday.toLocaleString('en-NG')} completed yesterday
                 </p>
+              </div>
+            </article>
+
+            <article className="bg-surface border border-outline-variant rounded-md p-4 flex flex-col justify-between gap-2">
+              <div className="flex items-center justify-between text-on-surface-variant">
+                <span className="text-xs font-bold">Active Users</span>
+                <span className="w-2.5 h-2.5 rounded-full bg-[#2563EB]" aria-hidden="true" />
+              </div>
+              <div>
+                <p className="font-metric text-3xl font-bold text-[#2563EB] tabular-nums">
+                  {data.kpis.activeUsersCount ?? data.kpis.anonymousUsersCount ?? 0}
+                </p>
+                <Link
+                  href="/live-map"
+                  className="text-xs font-semibold text-primary hover:underline mt-1 inline-block tabular-nums"
+                >
+                  {data.kpis.anonymousUsersCount ?? 0} live dots (no PII) →
+                </Link>
               </div>
             </article>
 

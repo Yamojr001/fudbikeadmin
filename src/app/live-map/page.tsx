@@ -24,6 +24,7 @@ const LiveOperationsMap = dynamic(() => import('@/components/LiveOperationsMap')
 interface LiveMapResponse {
   onlineBikersCount: number;
   onlineBikers: OnlineBikerLive[];
+  activeUsersCount?: number;
   anonymousUsersCount?: number;
   anonymousUsers?: AnonymousUserDot[];
   demandHeatmap: DemandZonePoint[];
@@ -66,6 +67,7 @@ export default function LiveMapPage() {
 
   const bikers = snapshot?.onlineBikers ?? [];
   const anonymousUsers = snapshot?.anonymousUsers ?? [];
+  const activeUsersCount = Math.max(snapshot?.activeUsersCount ?? 0, anonymousUsers.length);
   const demandHeatmap = snapshot?.demandHeatmap ?? [];
   const onTripCount = bikers.filter((b) => b.onTrip).length;
   const availableCount = bikers.length - onTripCount;
@@ -137,9 +139,11 @@ export default function LiveMapPage() {
         <div className="bg-surface border border-outline-variant rounded-md p-4">
           <p className="text-xs font-semibold text-on-surface-variant">Active Users</p>
           <p className="font-metric text-2xl font-bold text-[#2563EB] tabular-nums mt-1">
-            {loading ? '—' : anonymousUsers.length}
+            {loading ? '—' : activeUsersCount}
           </p>
-          <p className="text-xs text-muted mt-1">Anonymous dots · No PII</p>
+          <p className="text-xs text-muted mt-1 tabular-nums">
+            {anonymousUsers.length} anonymous dot{anonymousUsers.length === 1 ? '' : 's'} · No PII
+          </p>
         </div>
         <div className="bg-surface border border-outline-variant rounded-md p-4">
           <p className="text-xs font-semibold text-on-surface-variant">Elevated Demand Zones</p>

@@ -12,7 +12,7 @@ import {
 interface AdminAuthContextValue {
   user: AdminUser | null;
   isLoading: boolean;
-  requestOtp: (email: string) => Promise<void>;
+  requestOtp: (email: string) => Promise<{ resendAfterSeconds: number }>;
   verifyOtp: (email: string, code: string) => Promise<AdminUser>;
   logout: () => Promise<void>;
   refreshUser: () => Promise<void>;
@@ -54,10 +54,11 @@ export function AdminAuthProvider({ children }: { children: React.ReactNode }) {
   }, [refreshUser]);
 
   const requestOtp = useCallback(async (email: string) => {
-    await apiFetch('/auth/email/otp/request', {
+    const res = await apiFetch<{ resendAfterSeconds?: number }>('/auth/email/otp/request', {
       method: 'POST',
       body: JSON.stringify({ email: email.trim(), deviceId: DEVICE_ID }),
     });
+    return { resendAfterSeconds: res.resendAfterSeconds ?? 60 };
   }, []);
 
   const verifyOtp = useCallback(async (email: string, code: string) => {
