@@ -23,6 +23,8 @@ export interface DemandZonePoint {
   name: string;
   lat: number;
   lng: number;
+  radiusMeters?: number;
+  polygon?: Array<{ lat: number; lng: number }> | null;
   ridesLastHour: number;
   demandLevel: 'HIGH' | 'BUSY' | 'NORMAL' | string;
 }
@@ -74,9 +76,9 @@ export default function LiveOperationsMap({
 
     const map = L.map(containerRef.current, {
       center: FUD_CENTER,
-      zoom: 16,
+      zoom: 15,
       maxZoom: 20,
-      minZoom: 13,
+      minZoom: 10,
       zoomControl: true,
     });
 
@@ -124,15 +126,29 @@ export default function LiveOperationsMap({
             ? '#E67E22'
             : '#0F6B3E';
       const radius =
-        zone.demandLevel === 'HIGH' ? 190 : zone.demandLevel === 'BUSY' ? 145 : 100;
+        zone.radiusMeters ??
+        (zone.demandLevel === 'HIGH' ? 190 : zone.demandLevel === 'BUSY' ? 145 : 100);
+      const hasPolygon = Array.isArray(zone.polygon) && zone.polygon.length >= 3;
 
-      L.circle([zone.lat, zone.lng], {
-        radius,
-        color,
-        weight: 1.5,
-        fillColor: color,
-        fillOpacity: zone.demandLevel === 'NORMAL' ? 0.08 : 0.18,
-      })
+      const shape: L.Path = hasPolygon
+        ? L.polygon(
+            zone.polygon!.map((pt) => [pt.lat, pt.lng] as [number, number]),
+            {
+              color,
+              weight: 1.5,
+              fillColor: color,
+              fillOpacity: zone.demandLevel === 'NORMAL' ? 0.08 : 0.18,
+            },
+          )
+        : L.circle([zone.lat, zone.lng], {
+            radius,
+            color,
+            weight: 1.5,
+            fillColor: color,
+            fillOpacity: zone.demandLevel === 'NORMAL' ? 0.08 : 0.18,
+          });
+
+      shape
         .bindTooltip(`${zone.name}: ${zone.ridesLastHour} rides/hr (${zone.demandLevel})`, {
           direction: 'center',
         })
