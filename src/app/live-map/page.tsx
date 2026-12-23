@@ -164,7 +164,7 @@ export default function LiveMapPage() {
                   <tr>
                     <td colSpan={6} className="px-5 py-8 text-center text-on-surface-variant">
                       No verified bikers are currently online. Verified bikers appear here as soon
-                      as they go online with a Fee Wallet balance of at least ₦100.
+                      as they go online with a Fee Wallet balance of at least ₦10.
                     </td>
                   </tr>
                 ) : (
