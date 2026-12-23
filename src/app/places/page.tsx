@@ -336,15 +336,66 @@ export default function CampusPlacesAndFaresPage() {
 
   async function handleDisablePlace(place: CampusPlaceItem) {
     if (!isSuperAdmin) return;
+    if (
+      !window.confirm(
+        `Delete place marker "${place.name}"? If no historical trips use it, it will be permanently deleted; otherwise it will be archived off the map.`,
+      )
+    ) {
+      return;
+    }
     setError(null);
     setStatusMessage(null);
     try {
-      await apiFetch(`/admin/places/${place.id}`, { method: 'DELETE' });
-      setStatusMessage(`Disabled "${place.name}". It is now hidden from mobile pickers.`);
+      const res = await apiFetch<{ deleted?: boolean; mode?: string }>(
+        `/admin/places/${place.id}`,
+        { method: 'DELETE' },
+      );
+      setStatusMessage(
+        res.deleted
+          ? `Deleted place marker "${place.name}" from the map.`
+          : `Archived "${place.name}" (preserved for historical trip records and hidden from map).`,
+      );
       if (editingPlaceId === place.id) resetPlaceForm();
       await loadCatalog();
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Unable to disable place');
+      setError(err instanceof Error ? err.message : 'Unable to delete place marker');
+    }
+  }
+
+  async function handleDeleteZone(zone: CampusZoneItem) {
+    if (!isSuperAdmin) return;
+    const placeNote =
+      (zone.placesCount ?? 0) > 0
+        ? ` and its ${zone.placesCount} place marker(s)`
+        : '';
+    if (
+      !window.confirm(
+        `Delete area zone "${zone.name}" (${zone.code})${placeNote}? Unused zones and their route fares are permanently deleted; zones with past trips are archived off the map.`,
+      )
+    ) {
+      return;
+    }
+    setError(null);
+    setStatusMessage(null);
+    try {
+      const res = await apiFetch<{ deleted?: boolean; mode?: string }>(
+        `/admin/zones/${zone.id}`,
+        { method: 'DELETE' },
+      );
+      setStatusMessage(
+        res.deleted
+          ? `Deleted area zone "${zone.name}" (${zone.code}) from the map.`
+          : `Archived area zone "${zone.name}" (hidden from active map while preserving past trip records).`,
+      );
+      if (editingZoneId === zone.id) {
+        setEditingZoneId(null);
+        setZoneCode('');
+        setZoneName('');
+        setZonePolygon([]);
+      }
+      await loadCatalog();
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Unable to delete area zone');
     }
   }
 
@@ -796,17 +847,32 @@ export default function CampusPlacesAndFaresPage() {
             </label>
 
             {isSuperAdmin && (
-              <button
-                type="submit"
-                disabled={savingPlace}
-                className="mt-auto w-full h-10 bg-primary text-on-primary rounded-md text-sm font-semibold hover:bg-primary-dark disabled:opacity-60"
-              >
-                {savingPlace
-                  ? 'Saving...'
-                  : editingPlaceId
-                    ? 'Update Place Marker'
-                    : 'Save Place to Map'}
-              </button>
+              <div className="mt-auto flex flex-col gap-2">
+                <button
+                  type="submit"
+                  disabled={savingPlace}
+                  className="w-full h-10 bg-primary text-on-primary rounded-md text-sm font-semibold hover:bg-primary-dark disabled:opacity-60"
+                >
+                  {savingPlace
+                    ? 'Saving...'
+                    : editingPlaceId
+                      ? 'Update Place Marker'
+                      : 'Save Place to Map'}
+                </button>
+                {editingPlaceId && (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      const target = places.find((p) => p.id === editingPlaceId);
+                      if (target) void handleDisablePlace(target);
+                    }}
+                    className="w-full h-9 inline-flex items-center justify-center gap-1.5 border border-danger/40 text-danger rounded-md text-xs font-semibold hover:bg-danger-container"
+                  >
+                    <Trash width={14} height={14} />
+                    Delete Place Marker
+                  </button>
+                )}
+              </div>
             )}
           </form>
         ) : (
@@ -1061,19 +1127,34 @@ export default function CampusPlacesAndFaresPage() {
             )}
 
             {isSuperAdmin && (
-              <button
-                type="submit"
-                disabled={savingZone || (drawMode === 'polygon' && zonePolygon.length < 3)}
-                className="mt-auto w-full h-10 bg-primary text-on-primary rounded-md text-sm font-semibold hover:bg-primary-dark disabled:opacity-50"
-              >
-                {savingZone
-                  ? 'Saving Zone...'
-                  : editingZoneId
-                    ? 'Update Zone Shape'
-                    : drawMode === 'polygon'
-                      ? 'Save Polygon Zone'
-                      : 'Save Circle Zone'}
-              </button>
+              <div className="mt-auto flex flex-col gap-2">
+                <button
+                  type="submit"
+                  disabled={savingZone || (drawMode === 'polygon' && zonePolygon.length < 3)}
+                  className="w-full h-10 bg-primary text-on-primary rounded-md text-sm font-semibold hover:bg-primary-dark disabled:opacity-50"
+                >
+                  {savingZone
+                    ? 'Saving Zone...'
+                    : editingZoneId
+                      ? 'Update Zone Shape'
+                      : drawMode === 'polygon'
+                        ? 'Save Polygon Zone'
+                        : 'Save Circle Zone'}
+                </button>
+                {editingZoneId && (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      const target = zones.find((z) => z.id === editingZoneId);
+                      if (target) void handleDeleteZone(target);
+                    }}
+                    className="w-full h-9 inline-flex items-center justify-center gap-1.5 border border-danger/40 text-danger rounded-md text-xs font-semibold hover:bg-danger-container"
+                  >
+                    <Trash width={14} height={14} />
+                    Delete Area Marker
+                  </button>
+                )}
+              </div>
             )}
           </form>
         )}
@@ -1175,14 +1256,26 @@ export default function CampusPlacesAndFaresPage() {
                         {zone.placesCount ?? 0}
                       </td>
                       <td className="px-5 py-3 text-right">
-                        <button
-                          type="button"
-                          onClick={() => startEditingZone(zone)}
-                          className="inline-flex items-center gap-1 px-2.5 py-1 border border-outline-variant rounded-sm text-xs font-semibold text-on-surface hover:bg-surface-variant"
-                        >
-                          <EditPencil width={13} height={13} />
-                          {isSuperAdmin ? 'Edit Shape' : 'Inspect'}
-                        </button>
+                        <div className="inline-flex items-center gap-2">
+                          <button
+                            type="button"
+                            onClick={() => startEditingZone(zone)}
+                            className="inline-flex items-center gap-1 px-2.5 py-1 border border-outline-variant rounded-sm text-xs font-semibold text-on-surface hover:bg-surface-variant"
+                          >
+                            <EditPencil width={13} height={13} />
+                            {isSuperAdmin ? 'Edit Shape' : 'Inspect'}
+                          </button>
+                          {isSuperAdmin && (
+                            <button
+                              type="button"
+                              onClick={() => void handleDeleteZone(zone)}
+                              className="inline-flex items-center gap-1 px-2.5 py-1 border border-danger/40 rounded-sm text-xs font-semibold text-danger hover:bg-danger-container"
+                            >
+                              <Trash width={13} height={13} />
+                              Delete
+                            </button>
+                          )}
+                        </div>
                       </td>
                     </tr>
                   );
@@ -1298,14 +1391,14 @@ export default function CampusPlacesAndFaresPage() {
                           <EditPencil width={13} height={13} />
                           {isSuperAdmin ? 'Edit' : 'Inspect'}
                         </button>
-                        {isSuperAdmin && place.isActive && (
+                        {isSuperAdmin && (
                           <button
                             type="button"
                             onClick={() => void handleDisablePlace(place)}
                             className="inline-flex items-center gap-1 px-2.5 py-1 border border-danger/40 rounded-sm text-xs font-semibold text-danger hover:bg-danger-container"
                           >
                             <Trash width={13} height={13} />
-                            Disable
+                            Delete
                           </button>
                         )}
                       </div>

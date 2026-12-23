@@ -292,6 +292,10 @@ export default function CampusPlacesMapEditor({
     group.clearLayers();
 
     for (const zone of zones) {
+      // Hide archived zones unless currently selected for inspection/editing
+      if (!zone.isActive && zone.id !== selectedZoneId) {
+        continue;
+      }
       // Hide the saved copy of a zone currently being reshaped in circle/polygon edit mode
       if (zone.id === selectedZoneId && (drawMode === 'circle' || drawMode === 'polygon')) {
         continue;
@@ -349,6 +353,9 @@ export default function CampusPlacesMapEditor({
     group.clearLayers();
 
     for (const place of places) {
+      if (!place.isActive && place.id !== selectedPlaceId) {
+        continue;
+      }
       const isSelected = place.id === selectedPlaceId;
       const marker = L.marker([place.lat, place.lng], {
         icon: createPlaceIcon(place.isActive, isSelected),
