@@ -1,6 +1,12 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { resolveApiUrl, tryRefreshToken } from '../api';
+import {
+  ADMIN_IDLE_TIMEOUT_MS,
+  isAdminSessionIdle,
+  resolveApiUrl,
+  touchAdminActivity,
+  tryRefreshToken,
+} from '../api';
 import { formatKoboToNaira, formatTimestamp } from '../format';
 
 test('formatKoboToNaira formats integer kobo amounts accurately without float drift', () => {
@@ -73,5 +79,34 @@ test('tryRefreshToken coalesces parallel 401 refresh calls into one single reque
   } finally {
     (globalThis as Record<string, unknown>).window = origWindow;
     globalThis.fetch = origFetch;
+  }
+});
+
+test('admin session stays signed in across reloads and expires only after 2 hours idle', () => {
+  const store = new Map<string, string>();
+  const origWindow = (globalThis as Record<string, unknown>).window;
+  (globalThis as Record<string, unknown>).window = {
+    localStorage: {
+      getItem: (k: string) => store.get(k) ?? null,
+      setItem: (k: string, v: string) => store.set(k, v),
+      removeItem: (k: string) => store.delete(k),
+    },
+  };
+
+  try {
+    const t0 = 1_800_000_000_000;
+    // No recorded activity yet (legacy session) is treated as active
+    assert.equal(isAdminSessionIdle(t0), false);
+
+    touchAdminActivity(t0);
+    assert.equal(isAdminSessionIdle(t0 + 30 * 60 * 1000), false);
+    assert.equal(isAdminSessionIdle(t0 + ADMIN_IDLE_TIMEOUT_MS), false);
+    assert.equal(isAdminSessionIdle(t0 + ADMIN_IDLE_TIMEOUT_MS + 1), true);
+
+    // Fresh activity resets the idle clock
+    touchAdminActivity(t0 + ADMIN_IDLE_TIMEOUT_MS);
+    assert.equal(isAdminSessionIdle(t0 + ADMIN_IDLE_TIMEOUT_MS + 60 * 60 * 1000), false);
+  } finally {
+    (globalThis as Record<string, unknown>).window = origWindow;
   }
 });

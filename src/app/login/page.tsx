@@ -13,7 +13,7 @@ function formatCountdown(totalSeconds: number): string {
 
 export default function AdminLoginPage() {
   const router = useRouter();
-  const { requestOtp, verifyOtp } = useAdminAuth();
+  const { requestOtp, verifyOtp, sessionExpiredReason } = useAdminAuth();
   const [email, setEmail] = useState('superadmin@fudbike.edu.ng');
   const [code, setCode] = useState('');
   const [otpSent, setOtpSent] = useState(false);
@@ -97,6 +97,12 @@ export default function AdminLoginPage() {
             Use your authorized FUD Super Admin or Security Division email address.
           </p>
         </div>
+
+        {sessionExpiredReason === 'idle' && !error && !info && (
+          <div className="p-3 rounded-md bg-warning-container border border-warning text-xs font-medium text-on-warning-container">
+            You were signed out after 2 hours of inactivity. Sign in again to continue.
+          </div>
+        )}
 
         {error && (
           <div className="p-3 rounded-md bg-danger-container border border-danger text-xs font-medium text-on-danger-container">

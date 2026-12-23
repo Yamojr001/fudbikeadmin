@@ -3,6 +3,33 @@ const API_BASE =
 
 const ACCESS_TOKEN_KEY = 'fud_admin_access_token';
 const REFRESH_TOKEN_KEY = 'fud_admin_refresh_token';
+const LAST_ACTIVITY_KEY = 'fud_admin_last_activity';
+
+/** Staff sessions survive page refreshes and end after 2 hours without user activity. */
+export const ADMIN_IDLE_TIMEOUT_MS = 2 * 60 * 60 * 1000;
+
+export function touchAdminActivity(now: number = Date.now()): void {
+  if (typeof window === 'undefined') return;
+  window.localStorage.setItem(LAST_ACTIVITY_KEY, String(now));
+}
+
+export function getLastAdminActivity(): number | null {
+  if (typeof window === 'undefined') return null;
+  const raw = window.localStorage.getItem(LAST_ACTIVITY_KEY);
+  const parsed = raw ? Number(raw) : NaN;
+  return Number.isFinite(parsed) ? parsed : null;
+}
+
+/**
+ * True when a stored session has been idle for longer than the timeout.
+ * A session with no recorded activity (e.g. created before this feature) counts as active
+ * and is stamped on first load so it gets a full 2 hours.
+ */
+export function isAdminSessionIdle(now: number = Date.now()): boolean {
+  const last = getLastAdminActivity();
+  if (last === null) return false;
+  return now - last > ADMIN_IDLE_TIMEOUT_MS;
+}
 
 export interface AdminUser {
   id: string;
@@ -22,12 +49,14 @@ export function saveAdminTokens(accessToken: string, refreshToken: string): void
   if (typeof window === 'undefined') return;
   window.localStorage.setItem(ACCESS_TOKEN_KEY, accessToken);
   window.localStorage.setItem(REFRESH_TOKEN_KEY, refreshToken);
+  if (getLastAdminActivity() === null) touchAdminActivity();
 }
 
 export function clearAdminTokens(): void {
   if (typeof window === 'undefined') return;
   window.localStorage.removeItem(ACCESS_TOKEN_KEY);
   window.localStorage.removeItem(REFRESH_TOKEN_KEY);
+  window.localStorage.removeItem(LAST_ACTIVITY_KEY);
 }
 
 export function resolveApiUrl(path: string): string {
@@ -88,7 +117,9 @@ export async function apiFetch<T>(
 
   let res = await fetch(resolveApiUrl(path), { ...options, headers });
 
-  if (res.status === 401 && token && !path.includes('/auth/')) {
+  // /auth/me must also refresh an expired 15-minute access token; otherwise a page reload logs staff out.
+  const isCredentialEndpoint = /\/auth\/(email|refresh|google|pin|logout)/.test(path);
+  if (res.status === 401 && token && !isCredentialEndpoint) {
     const refreshed = await tryRefreshToken();
     if (refreshed) {
       headers.set('Authorization', `Bearer ${refreshed}`);
