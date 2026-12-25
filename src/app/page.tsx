@@ -1,277 +1,259 @@
 'use client';
 
+import Image from 'next/image';
 import Link from 'next/link';
-import React from 'react';
-import { ArrowRight, Check, MapPin, ShieldCheck } from 'iconoir-react';
+import React, { useState } from 'react';
+import { ArrowRight, Check, ShieldCheck } from 'iconoir-react';
 import { useAdminAuth } from '@/components/AdminAuthProvider';
 import { FudBikeMark } from '@/components/AdminShell';
 
-const HOW_IT_WORKS = [
+const STUDENT_PILLARS = [
   {
-    step: '01',
-    title: 'Select pickup and destination',
-    description:
-      'Choose any mapped faculty, gate, hostel, or off-campus residence in Dutse and see the exact fixed fare before requesting.',
+    label: '01',
+    title: 'Fixed fares before you ride',
+    body: 'See the exact zone fare upfront for campus and off-campus trips. No haggling, no surprise charges.',
   },
   {
-    step: '02',
-    title: 'Confirm your verified biker',
-    description:
-      'Match with a nearby FUD-cleared rider. Every ride begins only after your unique 4-digit Trip PIN is confirmed.',
+    label: '02',
+    title: '4-digit PIN trip start',
+    body: 'Every ride begins only when your verified biker enters your unique 4-digit Trip PIN.',
   },
   {
-    step: '03',
-    title: 'Arrive and pay without haggling',
-    description:
-      'Pay the exact displayed fare using your Campus Wallet or cash. No surge pricing, no negotiation, and clear receipts.',
+    label: '03',
+    title: 'Wallet or cash, your choice',
+    body: 'Pay effortlessly from your Campus Wallet or hand over exact cash at drop-off.',
   },
 ];
 
-const SAFETY_STANDARDS = [
+const SAFETY_COMMITMENTS = [
   {
-    title: 'Manually verified campus riders',
-    description:
-      'Every biker submits identity documentation and motorcycle plate details for FUD Security clearance before they can accept rides.',
+    title: 'FUD Security-cleared bikers',
+    body: 'Every rider submits identity documents and bike plate details for manual verification before going online.',
   },
   {
-    title: '4-digit Trip PIN verification',
-    description:
-      'Students receive a fresh PIN for each trip so you always board the right motorcycle with the right verified rider.',
+    title: 'Authorized campus & off-campus entry',
+    body: 'Verified FUD Bike riders are cleared to move students smoothly between faculties, gates, hostels, and off-campus Dutse lodges.',
   },
   {
-    title: 'Live trip sharing and SOS',
-    description:
-      'Share ongoing ride progress with trusted contacts and alert Campus Security directly during any active trip.',
+    title: 'Live trip sharing & emergency SOS',
+    body: 'Share ongoing trip progress with trusted contacts and alert Campus Security directly during any active ride.',
   },
   {
-    title: 'Authorized campus and off-campus access',
-    description:
-      'Verified FUD Bike riders are authorized to carry students smoothly between university faculties and surrounding Dutse lodges.',
+    title: 'Clear rider identification',
+    body: 'See your rider’s name, verified badge, and motorcycle plate number before you step onto the bike.',
   },
 ];
 
-const COVERAGE_AREAS = [
+const COVERAGE_ZONES = [
   {
-    area: 'Main Campus Faculties & Academic Blocks',
-    detail: 'Direct drop-offs and pickups across faculties, lecture theatres, library, and administrative buildings.',
+    name: 'Faculties & Academic Blocks',
+    summary: 'Direct pickups and drop-offs across faculties, lecture halls, library, and admin blocks.',
   },
   {
-    area: 'Campus Gates & Student Hostels',
-    detail: 'Quick connections between campus gates, residential hostels, and central campus corridors.',
+    name: 'Campus Gates & Hostels',
+    summary: 'Fast daily connections between main gates, student hostels, and central walkways.',
   },
   {
-    area: 'Off-Campus Dutse Student Areas',
-    detail: 'Seamless morning and evening rides connecting off-campus residences to campus gates and faculties.',
+    name: 'Off-Campus Dutse Residences',
+    summary: 'Reliable rides linking off-campus student lodges directly to campus gates and faculties.',
   },
 ];
 
 export default function PublicLandingPage() {
   const { user } = useAdminAuth();
+  const [heroMode, setHeroMode] = useState<'ride' | 'drive'>('ride');
 
   return (
     <div className="min-h-screen bg-background text-on-background">
-      {/* Top Navigation */}
-      <header className="sticky top-0 z-30 bg-background/95 backdrop-blur-sm border-b border-outline-variant">
-        <div className="max-w-6xl mx-auto px-6 h-16 flex items-center justify-between gap-6">
-          <Link href="/" className="flex items-center gap-2.5 focus:outline-none">
-            <div className="w-8 h-8 rounded-sm bg-primary text-on-primary flex items-center justify-center shrink-0">
-              <FudBikeMark />
-            </div>
-            <div className="leading-tight">
-              <span className="block font-headline text-sm font-bold tracking-tight text-on-background">
-                FUD BIKE
-              </span>
-              <span className="block text-[11px] font-medium text-muted">
-                Federal University Dutse
-              </span>
-            </div>
-          </Link>
+      {/* Full-Bleed Editorial Mobility Hero (Bolt / Uber Inspired) */}
+      <section className="relative w-full min-h-[620px] lg:h-[84vh] lg:max-h-[780px] flex flex-col justify-between overflow-hidden bg-[#0A1E14]">
+        <Image
+          src="/images/hero-campus-ride.jpg"
+          alt="Verified FUD Bike rider carrying a university student along a sunlit campus avenue"
+          fill
+          priority
+          sizes="100vw"
+          className="object-cover object-center"
+        />
+        {/* Clean directional legibility scrim (dark on left for crisp copy, open on right for photo) */}
+        <div
+          aria-hidden="true"
+          className="absolute inset-0 bg-gradient-to-r from-[#081A11]/90 via-[#081A11]/65 to-[#081A11]/20"
+        />
+        <div
+          aria-hidden="true"
+          className="absolute inset-x-0 top-0 h-28 bg-gradient-to-b from-[#081A11]/70 to-transparent"
+        />
 
-          <nav
-            aria-label="Primary navigation"
-            className="hidden md:flex items-center gap-7 text-sm font-medium text-on-surface-variant"
-          >
-            <a href="#how-it-works" className="hover:text-on-background transition-colors">
-              How It Works
-            </a>
-            <a href="#safety" className="hover:text-on-background transition-colors">
-              Safety
-            </a>
-            <a href="#for-bikers" className="hover:text-on-background transition-colors">
-              For Bikers
-            </a>
-            <a href="#coverage" className="hover:text-on-background transition-colors">
-              Coverage
-            </a>
-          </nav>
-
-          <div className="flex items-center gap-2.5">
-            <Link
-              href={user ? '/dashboard' : '/login'}
-              className="px-3.5 py-2 text-xs font-semibold text-on-surface border border-outline-variant bg-surface rounded-md hover:border-primary transition-colors"
-            >
-              {user ? 'Open Console' : 'Staff Portal'}
+        {/* Top Navigation over Hero */}
+        <header className="relative z-20 w-full">
+          <div className="max-w-6xl mx-auto px-6 h-20 flex items-center justify-between gap-6">
+            <Link href="/" className="flex items-center gap-2.5 focus:outline-none">
+              <div className="w-8 h-8 rounded-sm bg-accent text-on-accent flex items-center justify-center shrink-0">
+                <FudBikeMark />
+              </div>
+              <div className="leading-tight">
+                <span className="block font-headline text-sm font-bold tracking-tight text-white">
+                  FUD BIKE
+                </span>
+                <span className="block text-[11px] font-medium text-white/75">
+                  Federal University Dutse
+                </span>
+              </div>
             </Link>
-            <a
-              href="#get-started"
-              className="px-3.5 py-2 text-xs font-semibold bg-primary text-on-primary rounded-md hover:bg-primary-dark transition-colors"
+
+            <nav
+              aria-label="Primary navigation"
+              className="hidden md:flex items-center gap-8 text-sm font-medium text-white/85"
             >
-              Get Started
-            </a>
+              <a href="#students" className="hover:text-white transition-colors">
+                Ride
+              </a>
+              <a href="#bikers" className="hover:text-white transition-colors">
+                Drive
+              </a>
+              <a href="#safety" className="hover:text-white transition-colors">
+                Safety
+              </a>
+              <a href="#coverage" className="hover:text-white transition-colors">
+                Coverage
+              </a>
+            </nav>
+
+            <div className="flex items-center gap-2.5">
+              <Link
+                href={user ? '/dashboard' : '/login'}
+                className="px-3.5 py-2 text-xs font-semibold text-white border border-white/30 bg-white/10 rounded-md hover:bg-white/20 transition-colors"
+              >
+                {user ? 'Open Console' : 'Staff Portal'}
+              </Link>
+              <a
+                href="#get-started"
+                className="px-4 py-2 text-xs font-bold bg-accent text-on-accent rounded-md hover:brightness-95 transition-all"
+              >
+                Get the App
+              </a>
+            </div>
           </div>
-        </div>
-      </header>
+        </header>
 
-      <main>
-        {/* Hero Section */}
-        <section className="max-w-6xl mx-auto px-6 pt-12 pb-16 lg:pt-20 lg:pb-24">
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-start">
-            <div className="lg:col-span-7 flex flex-col gap-6">
-              <p className="text-xs font-semibold uppercase tracking-wider text-primary">
-                Federal University Dutse · Campus Mobility
-              </p>
+        {/* Hero Copy + Compact Interactive Switcher */}
+        <div className="relative z-10 max-w-6xl w-full mx-auto px-6 pb-14 pt-12 lg:pb-20">
+          <div className="max-w-xl flex flex-col gap-5">
+            <p className="text-xs font-semibold uppercase tracking-widest text-accent">
+              Official Campus Mobility · Dutse
+            </p>
 
-              <h1 className="font-display text-3xl sm:text-4xl lg:text-[42px] font-bold tracking-tight leading-[1.15] text-on-background">
-                Safe, fixed-fare bike rides across FUD and off-campus Dutse.
-              </h1>
+            <h1 className="font-display text-3xl sm:text-5xl font-bold tracking-tight leading-[1.1] text-white">
+              Move around FUD without waiting.
+            </h1>
 
-              <p className="text-base leading-relaxed text-on-surface-variant max-w-xl">
-                FUD Bike connects university students with security-verified campus riders. Know
-                your exact fare upfront, confirm every trip with a 4-digit PIN, and pay effortlessly
-                with wallet or cash.
-              </p>
+            <p className="text-base sm:text-lg leading-relaxed text-white/85">
+              Verified campus bikers. Fixed fares across Federal University Dutse and off-campus
+              student areas.
+            </p>
 
-              <div className="flex flex-wrap items-center gap-3 pt-1">
-                <a
-                  href="#get-started"
-                  className="inline-flex items-center gap-2 px-5 py-3 bg-primary text-on-primary text-sm font-semibold rounded-md hover:bg-primary-dark transition-colors"
+            {/* Interactive Ride / Drive Switcher Panel */}
+            <div className="mt-2 bg-surface rounded-md p-4 sm:p-5 border border-outline-variant max-w-lg">
+              <div
+                role="tablist"
+                aria-label="Choose how you use FUD Bike"
+                className="flex items-center gap-1 border-b border-outline-variant pb-3 mb-4"
+              >
+                <button
+                  type="button"
+                  role="tab"
+                  aria-selected={heroMode === 'ride'}
+                  onClick={() => setHeroMode('ride')}
+                  className={`px-3.5 py-1.5 text-xs font-semibold rounded-sm transition-colors ${
+                    heroMode === 'ride'
+                      ? 'bg-primary text-on-primary'
+                      : 'text-on-surface-variant hover:text-on-surface'
+                  }`}
                 >
                   Ride as a Student
-                  <ArrowRight width={16} height={16} strokeWidth={2} aria-hidden="true" />
-                </a>
-                <a
-                  href="#for-bikers"
-                  className="inline-flex items-center px-5 py-3 bg-surface border border-outline-variant text-on-surface text-sm font-semibold rounded-md hover:border-primary transition-colors"
+                </button>
+                <button
+                  type="button"
+                  role="tab"
+                  aria-selected={heroMode === 'drive'}
+                  onClick={() => setHeroMode('drive')}
+                  className={`px-3.5 py-1.5 text-xs font-semibold rounded-sm transition-colors ${
+                    heroMode === 'drive'
+                      ? 'bg-primary text-on-primary'
+                      : 'text-on-surface-variant hover:text-on-surface'
+                  }`}
                 >
-                  Partner as a Campus Biker
-                </a>
+                  Drive as a Biker
+                </button>
               </div>
 
-              <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 pt-6 mt-2 border-t border-outline-variant">
-                <div>
-                  <p className="text-sm font-semibold text-on-background">Security-Verified</p>
-                  <p className="text-xs text-muted mt-0.5">
-                    Every rider cleared by FUD Security
-                  </p>
-                </div>
-                <div>
-                  <p className="text-sm font-semibold text-on-background">Fixed Zone Fares</p>
-                  <p className="text-xs text-muted mt-0.5">
-                    Exact price shown before you ride
-                  </p>
-                </div>
-                <div>
-                  <p className="text-sm font-semibold text-on-background">Campus &amp; Off-Campus</p>
-                  <p className="text-xs text-muted mt-0.5">
-                    Authorized routes in and out of school
-                  </p>
-                </div>
-              </div>
-            </div>
-
-            {/* Structured Service Overview Panel */}
-            <div className="lg:col-span-5">
-              <div className="bg-surface border border-outline-variant rounded-md overflow-hidden">
-                <div className="px-5 py-4 border-b border-outline-variant bg-surface-variant/60 flex items-center justify-between">
-                  <div>
-                    <p className="text-xs font-semibold uppercase tracking-wide text-primary">
-                      How a Trip Works
-                    </p>
-                    <p className="text-sm font-semibold text-on-surface mt-0.5">
-                      Transparent from pickup to drop-off
-                    </p>
+              {heroMode === 'ride' ? (
+                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                  <div className="text-sm text-on-surface-variant leading-snug">
+                    <span className="font-semibold text-on-surface block">
+                      Book verified campus &amp; off-campus rides
+                    </span>
+                    Upfront fixed zone fares · 4-digit PIN · Wallet or Cash
                   </div>
-                  <span className="px-2 py-1 rounded-sm bg-primary text-on-primary text-xs font-semibold">
-                    Fixed Fare
-                  </span>
+                  <a
+                    href="#get-started"
+                    className="inline-flex items-center justify-center gap-2 px-4 py-2.5 bg-primary text-on-primary text-xs font-semibold rounded-md hover:bg-primary-dark transition-colors shrink-0"
+                  >
+                    Start Riding
+                    <ArrowRight width={14} height={14} strokeWidth={2.2} aria-hidden="true" />
+                  </a>
                 </div>
-
-                <div className="p-5 flex flex-col gap-4">
-                  <div className="border border-outline-variant rounded-md p-3.5 bg-background/60 flex flex-col gap-3">
-                    <div className="flex items-start gap-2.5">
-                      <span className="w-2.5 h-2.5 rounded-full bg-primary mt-1.5 shrink-0" />
-                      <div>
-                        <p className="text-[11px] font-medium text-muted">Pickup</p>
-                        <p className="text-sm font-semibold text-on-surface">
-                          Off-Campus Lodge / Campus Gate
-                        </p>
-                      </div>
-                    </div>
-                    <div className="border-t border-outline-variant" />
-                    <div className="flex items-start gap-2.5">
-                      <MapPin
-                        width={15}
-                        height={15}
-                        className="text-accent shrink-0 mt-0.5"
-                        aria-hidden="true"
-                      />
-                      <div>
-                        <p className="text-[11px] font-medium text-muted">Destination</p>
-                        <p className="text-sm font-semibold text-on-surface">
-                          Faculty, Hostel, or Main Gate
-                        </p>
-                      </div>
-                    </div>
+              ) : (
+                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                  <div className="text-sm text-on-surface-variant leading-snug">
+                    <span className="font-semibold text-on-surface block">
+                      Earn daily with FUD Security clearance
+                    </span>
+                    Steady student ride requests · Transparent flat fee per ride
                   </div>
-
-                  <dl className="divide-y divide-outline-variant text-sm">
-                    <div className="py-2.5 flex items-center justify-between">
-                      <dt className="text-on-surface-variant">Fare Policy</dt>
-                      <dd className="font-semibold text-on-surface">Upfront fixed zone fare</dd>
-                    </div>
-                    <div className="py-2.5 flex items-center justify-between">
-                      <dt className="text-on-surface-variant">Rider Verification</dt>
-                      <dd className="font-semibold text-primary">FUD Security Cleared</dd>
-                    </div>
-                    <div className="py-2.5 flex items-center justify-between">
-                      <dt className="text-on-surface-variant">Trip Start</dt>
-                      <dd className="font-semibold text-on-surface">4-digit Student PIN</dd>
-                    </div>
-                    <div className="py-2.5 flex items-center justify-between">
-                      <dt className="text-on-surface-variant">Payment Options</dt>
-                      <dd className="font-semibold text-on-surface">Campus Wallet or Cash</dd>
-                    </div>
-                  </dl>
+                  <a
+                    href="#bikers"
+                    className="inline-flex items-center justify-center gap-2 px-4 py-2.5 bg-accent text-on-accent text-xs font-bold rounded-md hover:brightness-95 transition-all shrink-0"
+                  >
+                    Join as Biker
+                    <ArrowRight width={14} height={14} strokeWidth={2.2} aria-hidden="true" />
+                  </a>
                 </div>
-              </div>
+              )}
             </div>
           </div>
-        </section>
+        </div>
+      </section>
 
-        {/* How It Works */}
-        <section
-          id="how-it-works"
-          className="border-t border-outline-variant bg-surface py-16 lg:py-20"
-        >
+      <main>
+        {/* Students Section — Open White Editorial Band */}
+        <section id="students" className="bg-surface py-16 lg:py-24 border-b border-outline-variant">
           <div className="max-w-6xl mx-auto px-6">
-            <div className="max-w-2xl">
-              <p className="text-xs font-semibold uppercase tracking-wider text-primary">
-                How It Works
+            <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-6">
+              <div className="max-w-xl">
+                <p className="text-xs font-semibold uppercase tracking-wider text-primary">
+                  For Students
+                </p>
+                <h2 className="font-headline text-2xl sm:text-3xl font-bold text-on-background mt-2 leading-tight">
+                  Simple, predictable rides between every faculty, gate, and lodge.
+                </h2>
+              </div>
+              <p className="text-sm text-on-surface-variant max-w-md leading-relaxed">
+                Open the Student app, pick your destination, and ride with a biker officially
+                cleared by Federal University Dutse Security.
               </p>
-              <h2 className="font-headline text-2xl sm:text-[26px] font-bold text-on-background mt-2">
-                Three clear steps from request to arrival.
-              </h2>
             </div>
 
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-8 mt-10">
-              {HOW_IT_WORKS.map((item) => (
-                <div key={item.step} className="border-t-2 border-primary pt-5 flex flex-col gap-2">
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-10 mt-14">
+              {STUDENT_PILLARS.map((item) => (
+                <div key={item.label} className="border-t-2 border-primary pt-5">
                   <span className="font-metric text-xs font-bold text-primary tabular-nums">
-                    {item.step}
+                    {item.label}
                   </span>
-                  <h3 className="text-base font-semibold text-on-surface">{item.title}</h3>
-                  <p className="text-sm leading-relaxed text-on-surface-variant">
-                    {item.description}
+                  <h3 className="text-lg font-semibold text-on-surface mt-2">{item.title}</h3>
+                  <p className="text-sm text-on-surface-variant mt-2 leading-relaxed">
+                    {item.body}
                   </p>
                 </div>
               ))}
@@ -279,150 +261,110 @@ export default function PublicLandingPage() {
           </div>
         </section>
 
-        {/* Safety Section */}
-        <section id="safety" className="border-t border-outline-variant py-16 lg:py-20">
-          <div className="max-w-6xl mx-auto px-6 grid grid-cols-1 lg:grid-cols-12 gap-10 items-start">
+        {/* Biker Partner Feature — Full-Width Dark Forest-Green Editorial Split */}
+        <section id="bikers" className="bg-primary-dark text-on-primary-dark py-16 lg:py-24">
+          <div className="max-w-6xl mx-auto px-6 grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-center">
+            <div className="lg:col-span-6">
+              <div className="relative aspect-[4/3] w-full rounded-md overflow-hidden border border-primary">
+                <Image
+                  src="/images/biker-partner.jpg"
+                  alt="Verified FUD campus motorcycle rider in a forest-green safety vest holding a helmet"
+                  fill
+                  sizes="(max-width: 1024px) 100vw, 50vw"
+                  className="object-cover"
+                />
+              </div>
+            </div>
+
+            <div className="lg:col-span-6 flex flex-col gap-5">
+              <p className="text-xs font-semibold uppercase tracking-wider text-accent">
+                For Campus Bikers
+              </p>
+              <h2 className="font-headline text-2xl sm:text-3xl font-bold leading-tight text-white">
+                Earn every day on campus with official FUD clearance.
+              </h2>
+              <p className="text-sm sm:text-base text-primary-container/90 leading-relaxed">
+                Get steady student ride requests straight to your phone, keep your fares with one
+                transparent flat service fee per completed ride, and operate with recognized FUD
+                Security clearance.
+              </p>
+
+              <ul className="space-y-3 pt-1 text-sm text-white/90">
+                <li className="flex items-start gap-2.5">
+                  <Check width={16} height={16} className="text-accent shrink-0 mt-0.5" />
+                  <span>Direct campus and off-campus student demand throughout the day.</span>
+                </li>
+                <li className="flex items-start gap-2.5">
+                  <Check width={16} height={16} className="text-accent shrink-0 mt-0.5" />
+                  <span>Clear daily wallet and cash earnings right inside the Biker app.</span>
+                </li>
+                <li className="flex items-start gap-2.5">
+                  <Check width={16} height={16} className="text-accent shrink-0 mt-0.5" />
+                  <span>Simple onboarding and verification reviewed by FUD Security.</span>
+                </li>
+              </ul>
+
+              <div className="pt-2">
+                <a
+                  href="#get-started"
+                  className="inline-flex items-center gap-2 px-5 py-3 bg-accent text-on-accent text-sm font-bold rounded-md hover:brightness-95 transition-all"
+                >
+                  Apply to Ride with FUD Bike
+                  <ArrowRight width={16} height={16} strokeWidth={2.2} aria-hidden="true" />
+                </a>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        {/* Safety Section — Clean Asymmetric Editorial Layout */}
+        <section id="safety" className="py-16 lg:py-24 border-b border-outline-variant">
+          <div className="max-w-6xl mx-auto px-6 grid grid-cols-1 lg:grid-cols-12 gap-12 items-start">
             <div className="lg:col-span-5">
               <div className="inline-flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-primary">
                 <ShieldCheck width={16} height={16} strokeWidth={2} aria-hidden="true" />
-                Campus Safety First
+                Safety &amp; Verification
               </div>
-              <h2 className="font-headline text-2xl sm:text-[26px] font-bold text-on-background mt-2">
-                Built around university security and accountability.
+              <h2 className="font-headline text-2xl sm:text-3xl font-bold text-on-background mt-2 leading-tight">
+                Accountability built into every single ride.
               </h2>
-              <p className="text-sm leading-relaxed text-on-surface-variant mt-3">
-                Campus transport should be predictable and accountable for students, families, and
-                university leadership. Every rider and trip on FUD Bike follows clear verification
-                and safety standards.
+              <p className="text-sm text-on-surface-variant mt-3 leading-relaxed">
+                FUD Bike is designed around university safety standards so students, parents, and
+                campus security always know rides are operated by verified riders.
               </p>
             </div>
 
-            <div className="lg:col-span-7 bg-surface border border-outline-variant rounded-md divide-y divide-outline-variant">
-              {SAFETY_STANDARDS.map((item) => (
-                <div key={item.title} className="p-5 flex items-start gap-3">
-                  <Check
-                    width={16}
-                    height={16}
-                    strokeWidth={2.4}
-                    className="text-primary shrink-0 mt-0.5"
-                    aria-hidden="true"
-                  />
-                  <div>
-                    <h3 className="text-sm font-semibold text-on-surface">{item.title}</h3>
-                    <p className="text-sm text-on-surface-variant mt-1 leading-relaxed">
-                      {item.description}
-                    </p>
-                  </div>
+            <div className="lg:col-span-7 divide-y divide-outline-variant border-t border-b border-outline-variant">
+              {SAFETY_COMMITMENTS.map((item) => (
+                <div key={item.title} className="py-5">
+                  <h3 className="text-base font-semibold text-on-surface">{item.title}</h3>
+                  <p className="text-sm text-on-surface-variant mt-1.5 leading-relaxed">
+                    {item.body}
+                  </p>
                 </div>
               ))}
-            </div>
-          </div>
-        </section>
-
-        {/* For Students & For Bikers */}
-        <section
-          id="for-bikers"
-          className="border-t border-outline-variant bg-surface py-16 lg:py-20"
-        >
-          <div className="max-w-6xl mx-auto px-6">
-            <div className="max-w-2xl">
-              <p className="text-xs font-semibold uppercase tracking-wider text-primary">
-                Who It Serves
-              </p>
-              <h2 className="font-headline text-2xl sm:text-[26px] font-bold text-on-background mt-2">
-                Designed for FUD students and verified campus riders.
-              </h2>
-            </div>
-
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-6 mt-10">
-              <article className="bg-background border border-outline-variant rounded-md p-6 flex flex-col justify-between gap-5">
-                <div>
-                  <span className="inline-block px-2.5 py-1 rounded-sm bg-primary-container text-on-primary-container text-xs font-semibold">
-                    For Students
-                  </span>
-                  <h3 className="font-headline text-lg font-bold text-on-surface mt-4">
-                    Dependable daily transport across campus and off-campus
-                  </h3>
-                  <ul className="mt-4 space-y-2.5 text-sm text-on-surface-variant">
-                    <li className="flex items-start gap-2">
-                      <Check width={15} height={15} className="text-primary shrink-0 mt-0.5" />
-                      <span>Fixed, transparent fares agreed upfront — never bargain on price.</span>
-                    </li>
-                    <li className="flex items-start gap-2">
-                      <Check width={15} height={15} className="text-primary shrink-0 mt-0.5" />
-                      <span>Pay smoothly with your Campus Wallet or cash on arrival.</span>
-                    </li>
-                    <li className="flex items-start gap-2">
-                      <Check width={15} height={15} className="text-primary shrink-0 mt-0.5" />
-                      <span>Ride with cleared bikers authorized to enter and exit campus.</span>
-                    </li>
-                  </ul>
-                </div>
-                <a
-                  href="#get-started"
-                  className="text-sm font-semibold text-primary hover:underline inline-flex items-center gap-1.5"
-                >
-                  Get the Student App
-                  <ArrowRight width={15} height={15} aria-hidden="true" />
-                </a>
-              </article>
-
-              <article className="bg-background border border-outline-variant rounded-md p-6 flex flex-col justify-between gap-5">
-                <div>
-                  <span className="inline-block px-2.5 py-1 rounded-sm bg-accent-container text-on-accent-container text-xs font-semibold">
-                    For Campus Bikers
-                  </span>
-                  <h3 className="font-headline text-lg font-bold text-on-surface mt-4">
-                    Steady campus ride demand with clear daily earnings
-                  </h3>
-                  <ul className="mt-4 space-y-2.5 text-sm text-on-surface-variant">
-                    <li className="flex items-start gap-2">
-                      <Check width={15} height={15} className="text-primary shrink-0 mt-0.5" />
-                      <span>Receive nearby student ride requests directly on your phone.</span>
-                    </li>
-                    <li className="flex items-start gap-2">
-                      <Check width={15} height={15} className="text-primary shrink-0 mt-0.5" />
-                      <span>Keep your fare with a simple, transparent flat fee per completed ride.</span>
-                    </li>
-                    <li className="flex items-start gap-2">
-                      <Check width={15} height={15} className="text-primary shrink-0 mt-0.5" />
-                      <span>Operate officially with a FUD Security verification badge.</span>
-                    </li>
-                  </ul>
-                </div>
-                <a
-                  href="#get-started"
-                  className="text-sm font-semibold text-primary hover:underline inline-flex items-center gap-1.5"
-                >
-                  Apply as a Verified Biker
-                  <ArrowRight width={15} height={15} aria-hidden="true" />
-                </a>
-              </article>
             </div>
           </div>
         </section>
 
         {/* Coverage Section */}
-        <section id="coverage" className="border-t border-outline-variant py-16 lg:py-20">
+        <section id="coverage" className="bg-surface py-16 lg:py-20 border-b border-outline-variant">
           <div className="max-w-6xl mx-auto px-6">
-            <div className="max-w-2xl">
+            <div className="max-w-xl">
               <p className="text-xs font-semibold uppercase tracking-wider text-primary">
-                Service Coverage
+                Coverage
               </p>
               <h2 className="font-headline text-2xl sm:text-[26px] font-bold text-on-background mt-2">
-                Connecting Federal University Dutse and surrounding student areas.
+                In-campus and off-campus Dutse, connected.
               </h2>
             </div>
 
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mt-10">
-              {COVERAGE_AREAS.map((item) => (
-                <div
-                  key={item.area}
-                  className="bg-surface border border-outline-variant rounded-md p-5"
-                >
-                  <h3 className="text-sm font-semibold text-on-surface">{item.area}</h3>
-                  <p className="text-sm text-on-surface-variant mt-2 leading-relaxed">
-                    {item.detail}
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-8 mt-10">
+              {COVERAGE_ZONES.map((zone) => (
+                <div key={zone.name} className="border-l-2 border-primary pl-4">
+                  <h3 className="text-base font-semibold text-on-surface">{zone.name}</h3>
+                  <p className="text-sm text-on-surface-variant mt-1.5 leading-relaxed">
+                    {zone.summary}
                   </p>
                 </div>
               ))}
@@ -430,62 +372,71 @@ export default function PublicLandingPage() {
           </div>
         </section>
 
-        {/* Get Started / Business CTA Band */}
-        <section id="get-started" className="border-t border-outline-variant bg-primary-dark text-on-primary-dark py-16">
-          <div className="max-w-6xl mx-auto px-6 grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
-            <div className="lg:col-span-7">
-              <p className="text-xs font-semibold uppercase tracking-wider text-accent">
+        {/* Get Started Band */}
+        <section id="get-started" className="py-16 lg:py-20 bg-background">
+          <div className="max-w-6xl mx-auto px-6 flex flex-col lg:flex-row lg:items-center justify-between gap-8">
+            <div className="max-w-xl">
+              <p className="text-xs font-semibold uppercase tracking-wider text-primary">
                 Get Started
               </p>
-              <h2 className="font-headline text-2xl sm:text-3xl font-bold mt-2">
-                Ready to ride or partner with FUD Bike?
+              <h2 className="font-headline text-2xl sm:text-3xl font-bold text-on-background mt-2">
+                Ready for safer campus rides at FUD?
               </h2>
-              <p className="text-sm text-primary-container/90 mt-3 max-w-xl leading-relaxed">
-                Students can sign in with their email or Google account and start booking verified
-                campus rides in minutes. Riders can submit their documents for FUD Security
-                clearance directly from the Biker app.
+              <p className="text-sm text-on-surface-variant mt-2 leading-relaxed">
+                Available for Federal University Dutse students and FUD Security-verified campus
+                bikers across Dutse, Jigawa State.
               </p>
             </div>
 
-            <div className="lg:col-span-5 bg-primary/40 border border-primary rounded-md p-5 flex flex-col gap-3">
-              <p className="text-xs font-semibold uppercase tracking-wide text-primary-container">
-                Operations &amp; Inquiries
-              </p>
-              <p className="text-sm text-on-primary-dark">
-                Federal University Dutse, Ibrahim Aliyu Bypass, Dutse, Jigawa State, Nigeria.
-              </p>
-              <div className="pt-2 flex flex-wrap gap-2.5">
-                <Link
-                  href={user ? '/dashboard' : '/login'}
-                  className="px-4 py-2.5 bg-accent text-on-accent text-xs font-bold rounded-md hover:brightness-95 transition-all"
-                >
-                  {user ? 'Open Operations Console' : 'Staff & Security Sign In'}
-                </Link>
-              </div>
+            <div className="flex flex-wrap items-center gap-3 shrink-0">
+              <a
+                href="#students"
+                className="px-5 py-3 bg-primary text-on-primary text-sm font-semibold rounded-md hover:bg-primary-dark transition-colors"
+              >
+                Student App
+              </a>
+              <a
+                href="#bikers"
+                className="px-5 py-3 bg-surface border border-outline-variant text-on-surface text-sm font-semibold rounded-md hover:border-primary transition-colors"
+              >
+                Biker App
+              </a>
+              <Link
+                href={user ? '/dashboard' : '/login'}
+                className="px-5 py-3 text-sm font-semibold text-primary hover:underline"
+              >
+                {user ? 'Open Console →' : 'Staff Portal →'}
+              </Link>
             </div>
           </div>
         </section>
       </main>
 
-      {/* Minimal Footer */}
-      <footer className="border-t border-outline-variant bg-surface">
-        <div className="max-w-6xl mx-auto px-6 py-8 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 text-xs text-muted">
-          <div className="flex items-center gap-2">
-            <span className="font-headline font-bold text-on-surface">FUD BIKE</span>
-            <span>·</span>
-            <span>Federal University Dutse Campus Mobility</span>
+      {/* Clean Minimal Footer */}
+      <footer className="bg-[#10201A] text-white/80">
+        <div className="max-w-6xl mx-auto px-6 py-10 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 text-xs">
+          <div className="flex items-center gap-2.5">
+            <div className="w-6 h-6 rounded-xs bg-accent text-on-accent flex items-center justify-center">
+              <FudBikeMark />
+            </div>
+            <span className="font-headline font-bold text-white">FUD BIKE</span>
+            <span className="text-white/40">·</span>
+            <span className="text-white/70">
+              Federal University Dutse, Ibrahim Aliyu Bypass, Dutse, Jigawa State
+            </span>
           </div>
-          <div className="flex flex-wrap items-center gap-5 font-medium text-on-surface-variant">
-            <a href="#how-it-works" className="hover:text-on-surface">
-              How It Works
+
+          <div className="flex flex-wrap items-center gap-6 font-medium">
+            <a href="#students" className="hover:text-white transition-colors">
+              Ride
             </a>
-            <a href="#safety" className="hover:text-on-surface">
+            <a href="#bikers" className="hover:text-white transition-colors">
+              Drive
+            </a>
+            <a href="#safety" className="hover:text-white transition-colors">
               Safety
             </a>
-            <a href="#for-bikers" className="hover:text-on-surface">
-              For Bikers
-            </a>
-            <Link href={user ? '/dashboard' : '/login'} className="hover:text-primary">
+            <Link href={user ? '/dashboard' : '/login'} className="hover:text-accent transition-colors">
               Staff Portal
             </Link>
           </div>
