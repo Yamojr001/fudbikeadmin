@@ -18,7 +18,7 @@ import { apiFetch } from '@/lib/api';
 import { useAdminAuth } from './AdminAuthProvider';
 
 const NAV_ITEMS = [
-  { href: '/', label: 'Overview', icon: DashboardSpeed },
+  { href: '/dashboard', label: 'Overview', icon: DashboardSpeed },
   { href: '/live-map', label: 'Live Map', icon: Map },
   { href: '/places', label: 'Campus Places & Zones', icon: MapPinPlus },
   { href: '/bikers', label: 'Bikers', icon: UserBadgeCheck },
@@ -101,7 +101,7 @@ export function AdminShell({
       {/* Persistent 240px Dark Forest-Green Sidebar */}
       <aside className="w-full lg:w-60 shrink-0 lg:min-h-screen bg-primary-dark text-on-primary-dark flex flex-col justify-between p-4">
         <div className="flex flex-col gap-6">
-          <Link href="/" className="flex items-center gap-2.5 px-2 py-1 focus:outline-none">
+          <Link href="/dashboard" className="flex items-center gap-2.5 px-2 py-1 focus:outline-none">
             <div className="w-8 h-8 rounded-sm bg-accent text-on-accent flex items-center justify-center shrink-0">
               <FudBikeMark />
             </div>
@@ -115,7 +115,8 @@ export function AdminShell({
 
           <nav aria-label="Admin navigation" className="flex flex-col gap-1">
             {NAV_ITEMS.map(({ href, label, icon: Icon, hasBadge }) => {
-              const isActive = href === '/' ? pathname === '/' : pathname.startsWith(href);
+              const isActive =
+                href === '/dashboard' ? pathname === '/dashboard' : pathname.startsWith(href);
               return (
                 <Link
                   key={href}

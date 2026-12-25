@@ -1,5 +1,6 @@
 'use client';
 
+import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import React, { useEffect, useState } from 'react';
 import { useAdminAuth } from '@/components/AdminAuthProvider';
@@ -43,7 +44,7 @@ export default function AdminLoginPage() {
         setResendSeconds(res.resendAfterSeconds || 60);
       } else {
         await verifyOtp(email, code);
-        router.replace('/');
+        router.replace('/dashboard');
       }
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Sign-in failed');
@@ -196,6 +197,15 @@ export default function AdminLoginPage() {
             </div>
           )}
         </form>
+
+        <div className="border-t border-outline-variant pt-4 text-center">
+          <Link
+            href="/"
+            className="text-xs font-medium text-on-surface-variant hover:text-primary"
+          >
+            ← Back to FUD Bike public website
+          </Link>
+        </div>
       </div>
     </div>
   );

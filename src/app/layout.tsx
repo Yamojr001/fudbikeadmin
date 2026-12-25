@@ -17,9 +17,9 @@ const plusJakarta = Plus_Jakarta_Sans({
 });
 
 export const metadata: Metadata = {
-  title: 'FUD Campus Bike — Admin & Security Console',
+  title: 'FUD Campus Bike — Safe, Fixed-Fare Campus Mobility',
   description:
-    'Federal University Dutse campus mobility operations, satellite campus place mapping, zone pricing, biker verification, and security oversight console.',
+    'Official verified campus bike transport for Federal University Dutse (FUD) students across campus faculties, gates, hostels, and off-campus Dutse.',
 };
 
 export default function RootLayout({
