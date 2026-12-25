@@ -4,6 +4,7 @@ import dynamic from 'next/dynamic';
 import React, { useCallback, useEffect, useState } from 'react';
 import { Refresh } from 'iconoir-react';
 import { AdminShell } from '@/components/AdminShell';
+import { useRealtime } from '@/components/RealtimeProvider';
 import type {
   AnonymousUserDot,
   DemandZonePoint,
@@ -56,6 +57,10 @@ export default function LiveMapPage() {
   useEffect(() => {
     void loadSnapshot(false);
   }, [loadSnapshot]);
+
+  useRealtime(['live-map', 'places', 'trips', 'bikers'], () => {
+    void loadSnapshot(true);
+  });
 
   useEffect(() => {
     if (!autoRefresh) return;

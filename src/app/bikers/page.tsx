@@ -3,6 +3,7 @@
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import { Eye, Refresh, Search, Xmark } from 'iconoir-react';
 import { AdminShell } from '@/components/AdminShell';
+import { useRealtime } from '@/components/RealtimeProvider';
 import { apiFetch, resolveApiUrl } from '@/lib/api';
 import { formatTimestamp } from '@/lib/format';
 
@@ -65,6 +66,10 @@ export default function BikersVerificationPage() {
   useEffect(() => {
     void loadBikers(activeFilter);
   }, [activeFilter, loadBikers]);
+
+  useRealtime(['bikers'], () => {
+    void loadBikers(activeFilter);
+  });
 
   const filteredBikers = useMemo(() => {
     const q = searchQuery.trim().toLowerCase();

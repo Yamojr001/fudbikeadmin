@@ -4,6 +4,7 @@ import Link from 'next/link';
 import React, { useCallback, useEffect, useState } from 'react';
 import { Refresh, ShieldAlert, UserBadgeCheck, Wallet } from 'iconoir-react';
 import { AdminShell, FudBikeMark } from '@/components/AdminShell';
+import { useRealtime, useRealtimeStatus } from '@/components/RealtimeProvider';
 import { apiFetch } from '@/lib/api';
 import { formatKoboToNaira } from '@/lib/format';
 
@@ -35,9 +36,10 @@ export default function OverviewDashboardPage() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [actionMsg, setActionMsg] = useState<string | null>(null);
+  const realtimeConnected = useRealtimeStatus();
 
-  const load = useCallback(async () => {
-    setLoading(true);
+  const load = useCallback(async (silent = false) => {
+    if (!silent) setLoading(true);
     setError(null);
     try {
       const res = await apiFetch<OverviewResponse>('/admin/overview');
@@ -45,13 +47,17 @@ export default function OverviewDashboardPage() {
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Unable to load operations overview');
     } finally {
-      setLoading(false);
+      if (!silent) setLoading(false);
     }
   }, []);
 
   useEffect(() => {
-    void load();
+    void load(false);
   }, [load]);
+
+  useRealtime(['overview', 'bikers', 'trips', 'incidents', 'live-map'], () => {
+    void load(true);
+  });
 
   async function quickVerifyBiker(bikerId: string, fullName: string) {
     const badge = window.prompt(
@@ -108,8 +114,10 @@ export default function OverviewDashboardPage() {
       actions={
         <>
           <span className="inline-flex items-center gap-2 px-3 py-2 bg-surface border border-outline-variant rounded-md text-xs font-bold text-on-surface">
-            <span className="w-2 h-2 rounded-full bg-success" />
-            Dispatch Live
+            <span
+              className={`w-2 h-2 rounded-full ${realtimeConnected ? 'bg-success' : 'bg-warning'}`}
+            />
+            {realtimeConnected ? 'Realtime Live' : 'Reconnecting'}
           </span>
           <button
             type="button"

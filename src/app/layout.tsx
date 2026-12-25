@@ -1,6 +1,7 @@
 import type { Metadata } from 'next';
 import { Plus_Jakarta_Sans, Unbounded } from 'next/font/google';
 import { AdminAuthProvider } from '@/components/AdminAuthProvider';
+import { RealtimeProvider } from '@/components/RealtimeProvider';
 import './globals.css';
 
 const unbounded = Unbounded({
@@ -29,7 +30,9 @@ export default function RootLayout({
   return (
     <html lang="en" className={`${unbounded.variable} ${plusJakarta.variable}`}>
       <body className="font-sans">
-        <AdminAuthProvider>{children}</AdminAuthProvider>
+        <AdminAuthProvider>
+          <RealtimeProvider>{children}</RealtimeProvider>
+        </AdminAuthProvider>
       </body>
     </html>
   );

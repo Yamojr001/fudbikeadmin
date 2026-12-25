@@ -4,6 +4,7 @@ import dynamic from 'next/dynamic';
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import { Lock, Refresh, ShieldAlert, Xmark } from 'iconoir-react';
 import { AdminShell } from '@/components/AdminShell';
+import { useRealtime } from '@/components/RealtimeProvider';
 import type { MotionReplayPoint } from '@/components/MotionReplayMap';
 import { apiFetch } from '@/lib/api';
 import { formatKoboToNaira, formatTimestamp } from '@/lib/format';
@@ -125,6 +126,10 @@ export default function SafetyIncidentsPage() {
   useEffect(() => {
     void loadIncidents(statusFilter);
   }, [statusFilter, loadIncidents]);
+
+  useRealtime(['incidents'], () => {
+    void loadIncidents(statusFilter);
+  });
 
   async function handleBreakGlassSubmit(e: React.FormEvent) {
     e.preventDefault();

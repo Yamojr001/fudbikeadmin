@@ -5,6 +5,7 @@ import Link from 'next/link';
 import React, { useCallback, useEffect, useState } from 'react';
 import { Refresh, Search, ShieldCheck, Xmark } from 'iconoir-react';
 import { AdminShell } from '@/components/AdminShell';
+import { useRealtime } from '@/components/RealtimeProvider';
 import type { MotionReplayPoint } from '@/components/MotionReplayMap';
 import { apiFetch } from '@/lib/api';
 import { formatKoboToNaira, formatTimestamp } from '@/lib/format';
@@ -233,6 +234,10 @@ export default function TripsPage() {
   useEffect(() => {
     void loadAll();
   }, [loadAll]);
+
+  useRealtime(['trips', 'incidents'], () => {
+    void loadTripsList();
+  });
 
   useEffect(() => {
     // Skip duplicate initial fetch while summary + list are still hydrating

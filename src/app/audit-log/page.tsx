@@ -3,6 +3,7 @@
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import { Lock, Refresh, Search } from 'iconoir-react';
 import { AdminShell } from '@/components/AdminShell';
+import { useRealtime } from '@/components/RealtimeProvider';
 import { apiFetch } from '@/lib/api';
 import { formatTimestamp } from '@/lib/format';
 
@@ -41,6 +42,10 @@ export default function AuditLogPage() {
   useEffect(() => {
     void loadLogs();
   }, [loadLogs]);
+
+  useRealtime(['bikers', 'incidents', 'trips', 'places'], () => {
+    void loadLogs();
+  });
 
   const actionTypes = useMemo(() => {
     const unique = Array.from(new Set(rows.map((r) => r.action))).sort();

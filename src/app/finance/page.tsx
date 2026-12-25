@@ -4,6 +4,7 @@ import React, { useCallback, useEffect, useState } from 'react';
 import { CheckCircle, Download, Refresh, WarningTriangle } from 'iconoir-react';
 import { useAdminAuth } from '@/components/AdminAuthProvider';
 import { AdminShell } from '@/components/AdminShell';
+import { useRealtime } from '@/components/RealtimeProvider';
 import { apiFetch } from '@/lib/api';
 import { formatKoboToNaira, formatTimestamp } from '@/lib/format';
 
@@ -70,6 +71,10 @@ export default function FinanceAndSettlementPage() {
   useEffect(() => {
     void loadFinance();
   }, [loadFinance]);
+
+  useRealtime(['finance', 'trips'], () => {
+    void loadFinance();
+  });
 
   async function handleRunSettlement() {
     if (!isSuperAdmin) return;
