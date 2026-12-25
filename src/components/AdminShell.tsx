@@ -31,24 +31,11 @@ const NAV_ITEMS = [
 
 export function FudBikeMark() {
   return (
-    <svg
-      width="20"
-      height="20"
-      viewBox="0 0 24 24"
-      fill="none"
-      aria-hidden="true"
-      className="shrink-0"
-    >
-      <circle cx="6.5" cy="16.5" r="3" stroke="currentColor" strokeWidth="2.2" />
-      <circle cx="17.5" cy="16.5" r="3" stroke="currentColor" strokeWidth="2.2" />
-      <path
-        d="M6.5 16.5L10.5 11H15L17.5 16.5M10.5 11L9 7.5H6.5M14 7.5H16.5L17.5 10"
-        stroke="currentColor"
-        strokeWidth="2.2"
-        strokeLinecap="round"
-        strokeLinejoin="round"
-      />
-    </svg>
+    <img
+      src="/images/fud-logo.png"
+      alt="FUD BIKE logo"
+      className="w-full h-full object-cover rounded-[inherit]"
+    />
   );
 }
 
@@ -103,7 +90,7 @@ export function AdminShell({
       <aside className="w-full lg:w-60 shrink-0 lg:min-h-screen bg-primary-dark text-on-primary-dark flex flex-col justify-between p-4">
         <div className="flex flex-col gap-6">
           <Link href="/dashboard" className="flex items-center gap-2.5 px-2 py-1 focus:outline-none">
-            <div className="w-8 h-8 rounded-sm bg-accent text-on-accent flex items-center justify-center shrink-0">
+            <div className="w-8 h-8 rounded-sm overflow-hidden bg-[#083A18] flex items-center justify-center shrink-0">
               <FudBikeMark />
             </div>
             <div>
