@@ -16,6 +16,7 @@ import {
 } from 'iconoir-react';
 import { apiFetch } from '@/lib/api';
 import { useAdminAuth } from './AdminAuthProvider';
+import { BikeLoader } from './BikeLoader';
 
 const NAV_ITEMS = [
   { href: '/dashboard', label: 'Overview', icon: DashboardSpeed },
@@ -89,8 +90,8 @@ export function AdminShell({
   if (isLoading || !user) {
     return (
       <div className="min-h-screen flex items-center justify-center bg-background">
-        <div className="bg-surface border border-outline-variant rounded-md px-6 py-4 text-sm font-medium text-on-surface-variant">
-          Verifying FUD Security session...
+        <div className="bg-surface border border-outline-variant rounded-md px-8 py-5">
+          <BikeLoader label="Verifying FUD Security session..." />
         </div>
       </div>
     );
