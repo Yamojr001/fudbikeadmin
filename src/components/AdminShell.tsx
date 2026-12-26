@@ -91,9 +91,9 @@ export function AdminShell({
   }
 
   return (
-    <div className="min-h-screen flex flex-col lg:flex-row bg-background">
+    <div className="min-h-screen flex flex-col lg:flex-row bg-background print:bg-white print:block">
       {/* Persistent 240px Dark Forest-Green Sidebar */}
-      <aside className="w-full lg:w-60 shrink-0 lg:min-h-screen bg-primary-dark text-on-primary-dark flex flex-col justify-between p-4">
+      <aside className="w-full lg:w-60 shrink-0 lg:min-h-screen bg-primary-dark text-on-primary-dark flex flex-col justify-between p-4 print:hidden">
         <div className="flex flex-col gap-6">
           <Link href="/dashboard" className="flex items-center gap-2.5 px-2 py-1 focus:outline-none">
             <div className="w-8 h-8 rounded-sm overflow-hidden bg-[#083A18] flex items-center justify-center shrink-0">
@@ -157,8 +157,8 @@ export function AdminShell({
       </aside>
 
       {/* Main Content Workspace */}
-      <main className="flex-1 min-w-0 p-6 lg:p-8 flex flex-col gap-6">
-        <header className="flex flex-wrap items-start justify-between gap-4 border-b border-outline-variant pb-4">
+      <main className="flex-1 min-w-0 p-6 lg:p-8 flex flex-col gap-6 print:p-0 print:gap-0">
+        <header className="flex flex-wrap items-start justify-between gap-4 border-b border-outline-variant pb-4 print:hidden">
           <div>
             <h1 className="font-headline text-2xl font-bold text-on-background tracking-tight">
               {title}

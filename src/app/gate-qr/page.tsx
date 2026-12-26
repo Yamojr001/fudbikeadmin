@@ -92,17 +92,23 @@ interface GateLogItem {
 function QrSvgBox({ value }: { value: string }) {
   const [dataUrl, setDataUrl] = useState<string>('');
   useEffect(() => {
-    QRCode.toDataURL(value, { width: 160, margin: 1 })
+    QRCode.toDataURL(value, { width: 480, margin: 1, errorCorrectionLevel: 'M' })
       .then(setDataUrl)
       .catch(() => {});
   }, [value]);
 
   if (!dataUrl) {
-    return <div className="w-28 h-28 bg-background border border-outline-variant rounded" />;
+    return (
+      <div className="w-full aspect-square bg-background border border-outline-variant rounded" />
+    );
   }
   return (
     // eslint-disable-next-line @next/next/no-img-element
-    <img src={dataUrl} alt={value} className="w-28 h-28 object-contain" />
+    <img
+      src={dataUrl}
+      alt={value}
+      className="w-full aspect-square object-contain block"
+    />
   );
 }
 
@@ -421,19 +427,23 @@ export default function GateQrPage() {
             </div>
           </form>
 
-          {/* Printable Sticker Grid */}
-          <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4">
+          {/* Printable Sticker Grid — large, edge-to-edge scannable QR stickers */}
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 print:grid-cols-2 print:gap-3">
             {tags.map((tag) => (
               <div
                 key={tag.id}
-                className="bg-surface border border-outline-variant rounded-md p-4 flex flex-col items-center text-center gap-2 break-inside-avoid"
+                className="bg-surface border border-outline-variant print:border-black/40 rounded-md p-2.5 print:p-2 flex flex-col items-center text-center gap-1 break-inside-avoid"
               >
-                <div className="text-[11px] font-bold tracking-wider text-primary uppercase">
+                <div className="text-[11px] font-bold tracking-wider text-primary print:text-black uppercase leading-tight">
                   FUD BIKE • OFFICIAL GATE PASS
                 </div>
-                <QrSvgBox value={tag.qrToken} />
-                <div className="font-mono text-xs font-bold text-on-background">{tag.code}</div>
-                <div className="text-xs text-on-surface-variant">
+                <div className="w-full max-w-[260px] print:max-w-none">
+                  <QrSvgBox value={tag.qrToken} />
+                </div>
+                <div className="font-mono text-sm font-bold text-on-background tracking-wide leading-tight">
+                  {tag.code}
+                </div>
+                <div className="text-xs text-on-surface-variant leading-tight">
                   {tag.biker ? (
                     <>
                       <span className="font-semibold text-on-background">
@@ -442,7 +452,9 @@ export default function GateQrPage() {
                       <span className="block">{tag.biker.plateNumber ?? 'No plate'}</span>
                     </>
                   ) : (
-                    <span>{tag.status === 'REVOKED' ? 'REVOKED' : 'Unassigned sticker'}</span>
+                    <span className="print:hidden">
+                      {tag.status === 'REVOKED' ? 'REVOKED' : 'Unassigned sticker'}
+                    </span>
                   )}
                 </div>
                 <div className="flex items-center gap-2 mt-1 print:hidden">

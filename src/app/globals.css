@@ -14,3 +14,15 @@
   font-family: var(--font-plus-jakarta), sans-serif;
   z-index: 1;
 }
+
+@page {
+  margin: 8mm;
+}
+
+@media print {
+  body {
+    background: #ffffff !important;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+}
