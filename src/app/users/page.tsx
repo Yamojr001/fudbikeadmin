@@ -2,6 +2,7 @@
 
 import React, { useCallback, useEffect, useState } from 'react';
 import { AdminShell } from '@/components/AdminShell';
+import { useAdminAuth } from '@/components/AdminAuthProvider';
 import { apiFetch } from '@/lib/api';
 
 interface UserRow {
@@ -34,16 +35,22 @@ interface UsersResponse {
 }
 
 export default function UsersManagementPage() {
+  const { user: currentAdmin, refreshUser } = useAdminAuth();
   const [data, setData] = useState<UsersResponse | null>(null);
   const [roleFilter, setRoleFilter] = useState('');
   const [statusFilter, setStatusFilter] = useState('');
   const [search, setSearch] = useState('');
 
-  // Invite Gate Security form
+  // Invite Security / Gate Security form
+  const [inviteRole, setInviteRole] = useState<'GATE_SECURITY' | 'SECURITY'>('GATE_SECURITY');
   const [inviteEmail, setInviteEmail] = useState('');
   const [inviteName, setInviteName] = useState('');
   const [invitePhone, setInvitePhone] = useState('');
   const [inviting, setInviting] = useState(false);
+
+  // Change own Admin email form
+  const [newAdminEmail, setNewAdminEmail] = useState('');
+  const [updatingEmail, setUpdatingEmail] = useState(false);
 
   const [notice, setNotice] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -72,25 +79,51 @@ export default function UsersManagementPage() {
     setError(null);
     setNotice(null);
     try {
-      await apiFetch('/admin/users/gate-security', {
+      await apiFetch('/admin/users/security-staff', {
         method: 'POST',
         body: JSON.stringify({
           email: inviteEmail.trim(),
+          role: inviteRole,
           ...(inviteName.trim() ? { fullName: inviteName.trim() } : {}),
           ...(invitePhone.trim() ? { phone: invitePhone.trim() } : {}),
         }),
       });
       setNotice(
-        `Authorized ${inviteEmail.trim()} for the Gate Security app. They can now log in via Email OTP.`,
+        inviteRole === 'SECURITY'
+          ? `Authorized ${inviteEmail.trim()} as Security Division Admin. They can now log into the Security Web Portal via Email OTP.`
+          : `Authorized ${inviteEmail.trim()} for the Gate Security app. They can now log in via Email OTP.`,
       );
       setInviteEmail('');
       setInviteName('');
       setInvitePhone('');
       await loadUsers();
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Could not authorize gate officer');
+      setError(err instanceof Error ? err.message : 'Could not authorize security account');
     } finally {
       setInviting(false);
+    }
+  }
+
+  async function handleChangeAdminEmail(e: React.FormEvent) {
+    e.preventDefault();
+    if (!newAdminEmail.trim()) return;
+    setUpdatingEmail(true);
+    setError(null);
+    setNotice(null);
+    try {
+      const updated = await apiFetch<{ email: string }>('/admin/account/email', {
+        method: 'PATCH',
+        body: JSON.stringify({ newEmail: newAdminEmail.trim() }),
+      });
+      setNewAdminEmail('');
+      await Promise.all([refreshUser(), loadUsers()]);
+      setNotice(
+        `Your admin login email has been updated to ${updated.email}. Use this email for future OTP sign-ins.`,
+      );
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Could not update your email');
+    } finally {
+      setUpdatingEmail(false);
     }
   }
 
@@ -171,21 +204,31 @@ export default function UsersManagementPage() {
         </div>
       )}
 
-      {/* Authorize Gate Security Officer (Invite-Only) */}
+      {/* Authorize Security & Gate Staff (Invite-Only) */}
       <form
         onSubmit={handleInviteGateOfficer}
         className="bg-surface border border-outline-variant rounded-md p-4 flex flex-col gap-3"
       >
         <div>
           <h2 className="text-sm font-semibold text-on-background">
-            Authorize Gate Security Officer (Invite-Only)
+            Authorize Security &amp; Gate Officers (Invite-Only)
           </h2>
           <p className="text-xs text-on-surface-variant mt-0.5">
-            Gate Security officers cannot self-register. Add their email here so they can log into
-            the Gate Security app with Email OTP, complete their details, and set a PIN.
+            Add a Gate Security Officer (Gate Scanner App) or Security Division Admin (Web Portal).
+            They log in using Email OTP without public self-registration.
           </p>
         </div>
-        <div className="grid grid-cols-1 md:grid-cols-4 gap-3">
+        <div className="grid grid-cols-1 md:grid-cols-5 gap-3">
+          <select
+            value={inviteRole}
+            onChange={(e) => setInviteRole(e.target.value as 'GATE_SECURITY' | 'SECURITY')}
+            className="px-3 py-2 rounded-md border border-outline-variant bg-background text-sm"
+          >
+            <option value="GATE_SECURITY">Gate Security (Mobile App)</option>
+            {currentAdmin?.role === 'SUPER_ADMIN' && (
+              <option value="SECURITY">Security Division (Web Portal)</option>
+            )}
+          </select>
           <input
             type="email"
             required
@@ -213,7 +256,44 @@ export default function UsersManagementPage() {
             disabled={inviting}
             className="px-4 py-2 rounded-md bg-primary text-on-primary text-sm font-semibold disabled:opacity-60"
           >
-            {inviting ? 'Authorizing...' : '+ Add Gate Officer'}
+            {inviting
+              ? 'Authorizing...'
+              : inviteRole === 'SECURITY'
+                ? '+ Add Security Admin'
+                : '+ Add Gate Officer'}
+          </button>
+        </div>
+      </form>
+
+      {/* Change Own Admin Email */}
+      <form
+        onSubmit={handleChangeAdminEmail}
+        className="bg-surface border border-outline-variant rounded-md p-4 flex flex-col gap-3"
+      >
+        <div>
+          <h2 className="text-sm font-semibold text-on-background">Change My Admin Email</h2>
+          <p className="text-xs text-on-surface-variant mt-0.5">
+            Current login email:{' '}
+            <span className="font-mono font-semibold text-on-background">
+              {currentAdmin?.email ?? '—'}
+            </span>
+          </p>
+        </div>
+        <div className="flex flex-wrap items-center gap-3">
+          <input
+            type="email"
+            required
+            value={newAdminEmail}
+            onChange={(e) => setNewAdminEmail(e.target.value)}
+            placeholder="Enter new admin email address..."
+            className="flex-1 min-w-[260px] px-3 py-2 rounded-md border border-outline-variant bg-background text-sm"
+          />
+          <button
+            type="submit"
+            disabled={updatingEmail}
+            className="px-4 py-2 rounded-md border border-primary bg-primary/10 text-primary text-sm font-semibold hover:bg-primary hover:text-on-primary transition-colors disabled:opacity-60"
+          >
+            {updatingEmail ? 'Updating...' : 'Update My Email'}
           </button>
         </div>
       </form>
