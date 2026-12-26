@@ -5,8 +5,20 @@ import QRCode from 'qrcode';
 import { AdminShell } from '@/components/AdminShell';
 import { apiFetch, API_BASE_URL } from '@/lib/api';
 
+interface QrBatchSummary {
+  batchCode: string;
+  batchName: string;
+  total: number;
+  unassigned: number;
+  assigned: number;
+  revoked: number;
+  createdAt: string;
+}
+
 interface QrTagItem {
   id: string;
+  batchCode: string;
+  batchName: string;
   code: string;
   qrToken: string;
   status: 'UNASSIGNED' | 'ASSIGNED' | 'REVOKED';
@@ -115,9 +127,13 @@ function QrSvgBox({ value }: { value: string }) {
 export default function GateQrPage() {
   const [tab, setTab] = useState<'stickers' | 'link' | 'logs'>('stickers');
   const [tags, setTags] = useState<QrTagItem[]>([]);
+  const [batches, setBatches] = useState<QrBatchSummary[]>([]);
+  const [selectedBatchCode, setSelectedBatchCode] = useState<string>('');
+  const [pendingPrintBatch, setPendingPrintBatch] = useState<string | null>(null);
   const [tagSummary, setTagSummary] = useState({ total: 0, unassigned: 0, assigned: 0, revoked: 0 });
   const [statusFilter, setStatusFilter] = useState<string>('');
-  const [genCount, setGenCount] = useState<number>(10);
+  const [genCount, setGenCount] = useState<number>(6);
+  const [genBatchName, setGenBatchName] = useState<string>('');
   const [generating, setGenerating] = useState(false);
 
   // Link QR state
@@ -143,17 +159,22 @@ export default function GateQrPage() {
 
   const loadTags = useCallback(async () => {
     try {
-      const qs = statusFilter ? `?status=${statusFilter}` : '';
+      const params = new URLSearchParams();
+      if (statusFilter) params.set('status', statusFilter);
+      if (selectedBatchCode) params.set('batchCode', selectedBatchCode);
+      const qs = params.toString() ? `?${params.toString()}` : '';
       const res = await apiFetch<{
         summary: { total: number; unassigned: number; assigned: number; revoked: number };
+        batches: QrBatchSummary[];
         tags: QrTagItem[];
       }>(`/admin/qr-tags${qs}`);
       setTagSummary(res.summary);
+      setBatches(res.batches ?? []);
       setTags(res.tags);
     } catch (e) {
       setError(e instanceof Error ? e.message : 'Failed to load QR stickers');
     }
-  }, [statusFilter]);
+  }, [statusFilter, selectedBatchCode]);
 
   const loadGateLogs = useCallback(async () => {
     try {
@@ -190,17 +211,37 @@ export default function GateQrPage() {
     }
   }, [tab, bikerSearch, searchBikers]);
 
+  useEffect(() => {
+    if (pendingPrintBatch && selectedBatchCode === pendingPrintBatch) {
+      const timer = setTimeout(() => {
+        setPendingPrintBatch(null);
+        window.print();
+      }, 450);
+      return () => clearTimeout(timer);
+    }
+  }, [pendingPrintBatch, selectedBatchCode, tags]);
+
   async function handleGenerateBatch(e: React.FormEvent) {
     e.preventDefault();
     setGenerating(true);
     setError(null);
     setNotice(null);
     try {
-      const res = await apiFetch<{ generatedCount: number }>('/admin/qr-tags/generate', {
-        method: 'POST',
-        body: JSON.stringify({ count: Number(genCount) }),
-      });
-      setNotice(`Generated ${res.generatedCount} new FUD BIKE QR stickers ready for printing.`);
+      const res = await apiFetch<{ batchCode: string; batchName: string; generatedCount: number }>(
+        '/admin/qr-tags/generate',
+        {
+          method: 'POST',
+          body: JSON.stringify({
+            count: Number(genCount),
+            batchName: genBatchName.trim() || undefined,
+          }),
+        },
+      );
+      setGenBatchName('');
+      setSelectedBatchCode(res.batchCode);
+      setNotice(
+        `Generated ${res.generatedCount} new FUD BIKE QR stickers in ${res.batchCode} (${res.batchName}).`,
+      );
       await loadTags();
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Failed to generate QR stickers');
@@ -394,7 +435,19 @@ export default function GateQrPage() {
           >
             <div>
               <label className="block text-xs font-medium text-on-surface-variant mb-1">
-                Number of QR Stickers to Generate (1–200)
+                Batch Name (optional)
+              </label>
+              <input
+                type="text"
+                value={genBatchName}
+                onChange={(e) => setGenBatchName(e.target.value)}
+                placeholder="e.g. Main Gate Intake 2"
+                className="w-56 px-3 py-2 rounded-md border border-outline-variant bg-background text-sm"
+              />
+            </div>
+            <div>
+              <label className="block text-xs font-medium text-on-surface-variant mb-1">
+                Stickers in Batch (1–200, 6 per A4)
               </label>
               <input
                 type="number"
@@ -402,7 +455,7 @@ export default function GateQrPage() {
                 max={200}
                 value={genCount}
                 onChange={(e) => setGenCount(Number(e.target.value))}
-                className="w-40 px-3 py-2 rounded-md border border-outline-variant bg-background text-sm"
+                className="w-36 px-3 py-2 rounded-md border border-outline-variant bg-background text-sm"
               />
             </div>
             <button
@@ -410,22 +463,133 @@ export default function GateQrPage() {
               disabled={generating}
               className="px-4 py-2 rounded-md bg-primary text-on-primary text-sm font-semibold disabled:opacity-60"
             >
-              {generating ? 'Generating...' : 'Generate QR Batch'}
+              {generating ? 'Generating...' : 'Generate New Batch'}
             </button>
-            <div className="ml-auto flex items-center gap-2">
-              <label className="text-xs font-medium text-on-surface-variant">Filter:</label>
-              <select
-                value={statusFilter}
-                onChange={(e) => setStatusFilter(e.target.value)}
-                className="px-3 py-2 rounded-md border border-outline-variant bg-background text-sm"
-              >
-                <option value="">All Stickers</option>
-                <option value="UNASSIGNED">Unassigned</option>
-                <option value="ASSIGNED">Assigned</option>
-                <option value="REVOKED">Revoked</option>
-              </select>
+            <div className="ml-auto flex flex-wrap items-center gap-3">
+              <div className="flex items-center gap-1.5">
+                <label className="text-xs font-medium text-on-surface-variant">Batch:</label>
+                <select
+                  value={selectedBatchCode}
+                  onChange={(e) => setSelectedBatchCode(e.target.value)}
+                  className="px-3 py-2 rounded-md border border-outline-variant bg-background text-sm"
+                >
+                  <option value="">All Batches ({tagSummary.total})</option>
+                  {batches.map((b) => (
+                    <option key={b.batchCode} value={b.batchCode}>
+                      {b.batchCode} — {b.batchName} ({b.total})
+                    </option>
+                  ))}
+                </select>
+              </div>
+              <div className="flex items-center gap-1.5">
+                <label className="text-xs font-medium text-on-surface-variant">Status:</label>
+                <select
+                  value={statusFilter}
+                  onChange={(e) => setStatusFilter(e.target.value)}
+                  className="px-3 py-2 rounded-md border border-outline-variant bg-background text-sm"
+                >
+                  <option value="">All Statuses</option>
+                  <option value="UNASSIGNED">Unassigned</option>
+                  <option value="ASSIGNED">Assigned</option>
+                  <option value="REVOKED">Revoked</option>
+                </select>
+              </div>
             </div>
           </form>
+
+          {/* Batches Directory Table */}
+          {batches.length > 0 && (
+            <div className="bg-surface border border-outline-variant rounded-md overflow-hidden print:hidden">
+              <div className="px-4 py-2.5 border-b border-outline-variant flex items-center justify-between">
+                <h2 className="text-sm font-semibold text-on-background">
+                  QR Sticker Batches ({batches.length})
+                </h2>
+                {selectedBatchCode && (
+                  <button
+                    type="button"
+                    onClick={() => setSelectedBatchCode('')}
+                    className="text-xs font-medium text-primary hover:underline"
+                  >
+                    Show All Batches
+                  </button>
+                )}
+              </div>
+              <div className="overflow-x-auto">
+                <table className="w-full text-sm">
+                  <thead>
+                    <tr className="border-b border-outline-variant bg-background/60 text-left text-xs font-medium text-on-surface-variant">
+                      <th className="px-4 py-2">Batch</th>
+                      <th className="px-4 py-2 text-right">Total</th>
+                      <th className="px-4 py-2 text-right">Unassigned</th>
+                      <th className="px-4 py-2 text-right">Linked</th>
+                      <th className="px-4 py-2 text-right">A4 Pages</th>
+                      <th className="px-4 py-2">Created</th>
+                      <th className="px-4 py-2 text-right">Actions</th>
+                    </tr>
+                  </thead>
+                  <tbody className="divide-y divide-outline-variant">
+                    {batches.map((b) => {
+                      const isSelected = selectedBatchCode === b.batchCode;
+                      const pages = Math.max(1, Math.ceil(b.total / 6));
+                      return (
+                        <tr
+                          key={b.batchCode}
+                          className={isSelected ? 'bg-primary-container/35' : 'hover:bg-background/50'}
+                        >
+                          <td className="px-4 py-2.5">
+                            <span className="font-mono text-xs font-bold text-primary">
+                              {b.batchCode}
+                            </span>
+                            <span className="ml-2 font-medium text-on-background">{b.batchName}</span>
+                          </td>
+                          <td className="px-4 py-2.5 text-right tabular-nums font-medium">
+                            {b.total}
+                          </td>
+                          <td className="px-4 py-2.5 text-right tabular-nums text-primary font-medium">
+                            {b.unassigned}
+                          </td>
+                          <td className="px-4 py-2.5 text-right tabular-nums">{b.assigned}</td>
+                          <td className="px-4 py-2.5 text-right tabular-nums text-on-surface-variant">
+                            {pages} {pages === 1 ? 'page' : 'pages'}
+                          </td>
+                          <td className="px-4 py-2.5 text-xs text-on-surface-variant">
+                            {new Date(b.createdAt).toLocaleString()}
+                          </td>
+                          <td className="px-4 py-2.5 text-right">
+                            <div className="inline-flex items-center gap-2">
+                              <button
+                                type="button"
+                                onClick={() =>
+                                  setSelectedBatchCode(isSelected ? '' : b.batchCode)
+                                }
+                                className="px-2.5 py-1 rounded border border-outline-variant text-xs font-medium text-on-surface hover:bg-surface-variant"
+                              >
+                                {isSelected ? 'Viewing' : 'View'}
+                              </button>
+                              <button
+                                type="button"
+                                onClick={() => {
+                                  if (selectedBatchCode === b.batchCode) {
+                                    window.print();
+                                  } else {
+                                    setSelectedBatchCode(b.batchCode);
+                                    setPendingPrintBatch(b.batchCode);
+                                  }
+                                }}
+                                className="px-2.5 py-1 rounded bg-primary text-on-primary text-xs font-semibold hover:opacity-95"
+                              >
+                                Print Batch (6/A4)
+                              </button>
+                            </div>
+                          </td>
+                        </tr>
+                      );
+                    })}
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          )}
 
           {/* Printable Sticker Grid — exact 6 stickers (2 cols × 3 rows) per A4 portrait page */}
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 print:grid-cols-2 print:gap-[3mm]">
