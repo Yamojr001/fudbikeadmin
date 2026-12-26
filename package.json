@@ -12,9 +12,11 @@
     "test": "tsc --rootDir src --outDir .test-dist --module commonjs --target ES2022 --moduleResolution node --esModuleInterop --skipLibCheck src/lib/format.ts src/lib/api.ts src/lib/__tests__/admin-utils.test.ts && node --test .test-dist/lib/__tests__/admin-utils.test.js"
   },
   "dependencies": {
+    "@types/qrcode": "^1.5.6",
     "iconoir-react": "^7.11.0",
     "leaflet": "^1.9.4",
     "next": "^15.1.7",
+    "qrcode": "^1.5.4",
     "react": "^19.0.0",
     "react-dom": "^19.0.0",
     "socket.io-client": "^4.8.4"

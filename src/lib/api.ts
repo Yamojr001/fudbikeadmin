@@ -1,5 +1,6 @@
-const API_BASE =
+export const API_BASE_URL =
   process.env.NEXT_PUBLIC_API_BASE_URL ?? 'http://127.0.0.1:4000/api/v1';
+const API_BASE = API_BASE_URL;
 
 const ACCESS_TOKEN_KEY = 'fud_admin_access_token';
 const REFRESH_TOKEN_KEY = 'fud_admin_refresh_token';
