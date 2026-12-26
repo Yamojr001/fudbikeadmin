@@ -427,35 +427,39 @@ export default function GateQrPage() {
             </div>
           </form>
 
-          {/* Printable Sticker Grid — large, edge-to-edge scannable QR stickers */}
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 print:grid-cols-2 print:gap-3">
+          {/* Printable Sticker Grid — exact 6 stickers (2 cols × 3 rows) per A4 portrait page */}
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 print:grid-cols-2 print:gap-[3mm]">
             {tags.map((tag) => (
               <div
                 key={tag.id}
-                className="bg-surface border border-outline-variant print:border-black/40 rounded-md p-2.5 print:p-2 flex flex-col items-center text-center gap-1 break-inside-avoid"
+                className="bg-surface border border-outline-variant print:border-black/50 rounded-md print:rounded-sm p-2.5 print:p-[2.5mm] print:h-[90mm] flex flex-col items-center justify-between text-center gap-1 print:gap-[1mm] break-inside-avoid"
               >
-                <div className="text-[11px] font-bold tracking-wider text-primary print:text-black uppercase leading-tight">
+                <div className="text-[11px] print:text-[10px] font-bold tracking-wider text-primary print:text-black uppercase leading-none">
                   FUD BIKE • OFFICIAL GATE PASS
                 </div>
-                <div className="w-full max-w-[260px] print:max-w-none">
+                <div className="w-full max-w-[260px] print:w-[70mm] print:h-[70mm] print:max-w-none flex items-center justify-center">
                   <QrSvgBox value={tag.qrToken} />
                 </div>
-                <div className="font-mono text-sm font-bold text-on-background tracking-wide leading-tight">
-                  {tag.code}
-                </div>
-                <div className="text-xs text-on-surface-variant leading-tight">
-                  {tag.biker ? (
-                    <>
-                      <span className="font-semibold text-on-background">
-                        {tag.biker.fullName ?? tag.biker.email}
+                <div className="flex flex-col items-center leading-tight">
+                  <div className="font-mono text-sm print:text-[12px] font-bold text-on-background print:text-black tracking-wide leading-none">
+                    {tag.code}
+                  </div>
+                  <div className="text-xs print:text-[10px] text-on-surface-variant print:text-black/80 leading-tight mt-0.5">
+                    {tag.biker ? (
+                      <>
+                        <span className="font-semibold text-on-background print:text-black">
+                          {tag.biker.fullName ?? tag.biker.email}
+                        </span>
+                        <span className="print:ml-1.5 print:inline block">
+                          {tag.biker.plateNumber ?? 'No plate'}
+                        </span>
+                      </>
+                    ) : (
+                      <span className="print:hidden">
+                        {tag.status === 'REVOKED' ? 'REVOKED' : 'Unassigned sticker'}
                       </span>
-                      <span className="block">{tag.biker.plateNumber ?? 'No plate'}</span>
-                    </>
-                  ) : (
-                    <span className="print:hidden">
-                      {tag.status === 'REVOKED' ? 'REVOKED' : 'Unassigned sticker'}
-                    </span>
-                  )}
+                    )}
+                  </div>
                 </div>
                 <div className="flex items-center gap-2 mt-1 print:hidden">
                   <span
