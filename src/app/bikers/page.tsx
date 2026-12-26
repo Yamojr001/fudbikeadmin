@@ -8,6 +8,7 @@ import { apiFetch, resolveApiUrl } from '@/lib/api';
 import { formatTimestamp } from '@/lib/format';
 
 interface BikerProfileData {
+  vehicleType?: 'MOTORCYCLE' | 'TRICYCLE';
   plateNumber: string | null;
   ninNumber: string | null;
   securityBadgeNo: string | null;
@@ -264,9 +265,14 @@ export default function BikersVerificationPage() {
                         </p>
                       </td>
                       <td className="px-5 py-3">
-                        <p className="font-mono text-xs font-semibold text-on-surface">
-                          {prof?.plateNumber ?? 'Not submitted'}
-                        </p>
+                        <div className="flex items-center gap-1.5">
+                          <span className="font-mono text-xs font-semibold text-on-surface">
+                            {prof?.plateNumber ?? 'Not submitted'}
+                          </span>
+                          <span className="px-1.5 py-0.5 rounded bg-background border border-outline-variant text-[10px] font-semibold text-on-surface-variant">
+                            {prof?.vehicleType === 'TRICYCLE' ? 'Tricycle' : 'Motorcycle'}
+                          </span>
+                        </div>
                         <p className="font-mono text-xs text-on-surface-variant">
                           NIN: {prof?.ninNumber ?? '—'}
                         </p>
