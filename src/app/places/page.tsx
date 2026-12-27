@@ -1480,7 +1480,7 @@ export default function CampusPlacesAndFaresPage() {
         {isSuperAdmin && zones.length >= 2 && (
           <form
             onSubmit={handleAddFarePair}
-            className="px-5 py-3 bg-background/50 border-b border-outline-variant grid grid-cols-1 md:grid-cols-6 gap-3 items-end"
+            className="px-5 py-3 bg-background/50 border-b border-outline-variant grid grid-cols-1 md:grid-cols-5 gap-3 items-end"
           >
             <div>
               <label className="block text-xs font-semibold text-on-surface-variant mb-1">
@@ -1542,20 +1542,6 @@ export default function CampusPlacesAndFaresPage() {
                 className="w-full h-9 px-2.5 bg-surface border border-outline-variant rounded-md text-xs tabular-nums text-right"
               />
             </div>
-            <div>
-              <label className="block text-xs font-semibold text-on-surface-variant mb-1">
-                Est. Minutes
-              </label>
-              <input
-                type="number"
-                min={1}
-                max={60}
-                required
-                value={newEstMinutes}
-                onChange={(e) => setNewEstMinutes(e.target.value)}
-                className="w-full h-9 px-2.5 bg-surface border border-outline-variant rounded-md text-xs tabular-nums text-right"
-              />
-            </div>
             <button
               type="submit"
               disabled={savingFares}
@@ -1572,7 +1558,7 @@ export default function CampusPlacesAndFaresPage() {
               <tr className="border-b border-outline-variant bg-background/60 text-xs font-semibold text-on-surface-variant text-left">
                 <th className="px-5 py-3">Origin Zone</th>
                 <th className="px-5 py-3">Destination Zone</th>
-                <th className="px-5 py-3 text-right">Est. Time (min)</th>
+                <th className="px-5 py-3 text-right">ETA</th>
                 <th className="px-5 py-3 text-right">Motorcycle (₦)</th>
                 <th className="px-5 py-3 text-right">Tricycle (₦)</th>
                 <th className="px-5 py-3 text-right">Rider Net (-₦10)</th>
@@ -1615,23 +1601,9 @@ export default function CampusPlacesAndFaresPage() {
                         {fare.destinationZone?.name ?? fare.destinationZoneId}
                       </td>
                       <td className="px-5 py-2.5 text-right">
-                        {isSuperAdmin ? (
-                          <input
-                            type="number"
-                            min={1}
-                            max={60}
-                            aria-label={`Estimated minutes for ${fare.originZone?.name} to ${fare.destinationZone?.name}`}
-                            value={draft.estMinutes}
-                            onChange={(e) =>
-                              updateFareDraft(fare.id, 'estMinutes', e.target.value)
-                            }
-                            className="w-20 h-8 px-2 bg-surface border border-outline-variant rounded-sm text-xs font-medium text-right tabular-nums focus:outline-none focus:border-primary"
-                          />
-                        ) : (
-                          <span className="tabular-nums text-on-surface-variant">
-                            {fare.estMinutes} min
-                          </span>
-                        )}
+                        <span className="inline-flex px-2 py-0.5 rounded bg-background border border-outline-variant text-[11px] font-medium text-on-surface-variant">
+                          Auto (Map ETA)
+                        </span>
                       </td>
                       <td className="px-5 py-2.5 text-right">
                         {isSuperAdmin ? (
