@@ -33,6 +33,7 @@ interface ZoneFareItem {
   originZone?: { id: string; code: string; name: string };
   destinationZone?: { id: string; code: string; name: string };
   fareKobo: number;
+  tricycleFareKobo?: number;
   appFeeKobo: number;
   bikerNetWalletKobo: number;
   estMinutes: number;
@@ -135,7 +136,7 @@ export default function CampusPlacesAndFaresPage() {
 
   // Editable fare matrix state
   const [fareDrafts, setFareDrafts] = useState<
-    Record<string, { fareNaira: string; estMinutes: string; dirty: boolean }>
+    Record<string, { fareNaira: string; tricycleFareNaira: string; estMinutes: string; dirty: boolean }>
   >({});
   const [symmetricFares, setSymmetricFares] = useState(true);
   const [savingFares, setSavingFares] = useState(false);
@@ -144,6 +145,7 @@ export default function CampusPlacesAndFaresPage() {
   const [newOriginZoneId, setNewOriginZoneId] = useState('');
   const [newDestZoneId, setNewDestZoneId] = useState('');
   const [newFareNaira, setNewFareNaira] = useState('200');
+  const [newTricycleFareNaira, setNewTricycleFareNaira] = useState('150');
   const [newEstMinutes, setNewEstMinutes] = useState('5');
 
   const loadCatalog = useCallback(async () => {
@@ -163,11 +165,15 @@ export default function CampusPlacesAndFaresPage() {
       setNewOriginZoneId((prev) => prev || zonesData[0]?.id || '');
       setNewDestZoneId((prev) => prev || zonesData[1]?.id || '');
 
-      const nextDrafts: Record<string, { fareNaira: string; estMinutes: string; dirty: boolean }> =
-        {};
+      const nextDrafts: Record<
+        string,
+        { fareNaira: string; tricycleFareNaira: string; estMinutes: string; dirty: boolean }
+      > = {};
       for (const f of faresData) {
+        const triKobo = f.tricycleFareKobo ?? f.fareKobo;
         nextDrafts[f.id] = {
           fareNaira: String(Math.round(f.fareKobo / 100)),
+          tricycleFareNaira: String(Math.round(triKobo / 100)),
           estMinutes: String(f.estMinutes),
           dirty: false,
         };
@@ -460,11 +466,20 @@ export default function CampusPlacesAndFaresPage() {
     }
   }
 
-  function updateFareDraft(fareId: string, field: 'fareNaira' | 'estMinutes', value: string) {
+  function updateFareDraft(
+    fareId: string,
+    field: 'fareNaira' | 'tricycleFareNaira' | 'estMinutes',
+    value: string,
+  ) {
     setFareDrafts((prev) => ({
       ...prev,
       [fareId]: {
-        ...(prev[fareId] ?? { fareNaira: '100', estMinutes: '4', dirty: false }),
+        ...(prev[fareId] ?? {
+          fareNaira: '100',
+          tricycleFareNaira: '100',
+          estMinutes: '4',
+          dirty: false,
+        }),
         [field]: value,
         dirty: true,
       },
@@ -486,16 +501,23 @@ export default function CampusPlacesAndFaresPage() {
       const payload = dirtyFareRows.map((row) => {
         const draft = fareDrafts[row.id];
         const fareNaira = Number.parseFloat(draft.fareNaira);
+        const tricycleFareNaira = Number.parseFloat(draft.tricycleFareNaira);
         const estMinutes = Number.parseInt(draft.estMinutes, 10);
         if (!Number.isFinite(fareNaira) || fareNaira < 10) {
           throw new Error(
-            `Fare for ${row.originZone?.name ?? row.originZoneId} → ${row.destinationZone?.name ?? row.destinationZoneId} must be at least ₦10.`,
+            `Motorcycle fare for ${row.originZone?.name ?? row.originZoneId} → ${row.destinationZone?.name ?? row.destinationZoneId} must be at least ₦10.`,
+          );
+        }
+        if (!Number.isFinite(tricycleFareNaira) || tricycleFareNaira < 10) {
+          throw new Error(
+            `Tricycle fare for ${row.originZone?.name ?? row.originZoneId} → ${row.destinationZone?.name ?? row.destinationZoneId} must be at least ₦10.`,
           );
         }
         return {
           originZoneId: row.originZoneId,
           destinationZoneId: row.destinationZoneId,
           fareKobo: Math.round(fareNaira * 100),
+          tricycleFareKobo: Math.round(tricycleFareNaira * 100),
           estMinutes:
             Number.isFinite(estMinutes) && estMinutes >= 1 ? estMinutes : row.estMinutes,
           symmetric: symmetricFares,
@@ -528,6 +550,7 @@ export default function CampusPlacesAndFaresPage() {
     setStatusMessage(null);
     try {
       const fareNaira = Number.parseFloat(newFareNaira);
+      const tricycleFareNaira = Number.parseFloat(newTricycleFareNaira);
       const estMinutes = Number.parseInt(newEstMinutes, 10);
       await apiFetch('/admin/fares', {
         method: 'PUT',
@@ -537,6 +560,11 @@ export default function CampusPlacesAndFaresPage() {
               originZoneId: newOriginZoneId,
               destinationZoneId: newDestZoneId,
               fareKobo: Math.round(fareNaira * 100),
+              tricycleFareKobo: Math.round(
+                (Number.isFinite(tricycleFareNaira) && tricycleFareNaira >= 10
+                  ? tricycleFareNaira
+                  : fareNaira) * 100,
+              ),
               estMinutes: Number.isFinite(estMinutes) && estMinutes >= 1 ? estMinutes : 5,
               symmetric: symmetricFares,
             },
@@ -1452,7 +1480,7 @@ export default function CampusPlacesAndFaresPage() {
         {isSuperAdmin && zones.length >= 2 && (
           <form
             onSubmit={handleAddFarePair}
-            className="px-5 py-3 bg-background/50 border-b border-outline-variant grid grid-cols-1 md:grid-cols-5 gap-3 items-end"
+            className="px-5 py-3 bg-background/50 border-b border-outline-variant grid grid-cols-1 md:grid-cols-6 gap-3 items-end"
           >
             <div>
               <label className="block text-xs font-semibold text-on-surface-variant mb-1">
@@ -1488,7 +1516,7 @@ export default function CampusPlacesAndFaresPage() {
             </div>
             <div>
               <label className="block text-xs font-semibold text-on-surface-variant mb-1">
-                Fixed Fare (₦)
+                Motorcycle Fare (₦)
               </label>
               <input
                 type="number"
@@ -1497,6 +1525,20 @@ export default function CampusPlacesAndFaresPage() {
                 required
                 value={newFareNaira}
                 onChange={(e) => setNewFareNaira(e.target.value)}
+                className="w-full h-9 px-2.5 bg-surface border border-outline-variant rounded-md text-xs tabular-nums text-right"
+              />
+            </div>
+            <div>
+              <label className="block text-xs font-semibold text-on-surface-variant mb-1">
+                Tricycle Fare (₦)
+              </label>
+              <input
+                type="number"
+                min={10}
+                step={10}
+                required
+                value={newTricycleFareNaira}
+                onChange={(e) => setNewTricycleFareNaira(e.target.value)}
                 className="w-full h-9 px-2.5 bg-surface border border-outline-variant rounded-md text-xs tabular-nums text-right"
               />
             </div>
@@ -1531,28 +1573,35 @@ export default function CampusPlacesAndFaresPage() {
                 <th className="px-5 py-3">Origin Zone</th>
                 <th className="px-5 py-3">Destination Zone</th>
                 <th className="px-5 py-3 text-right">Est. Time (min)</th>
-                <th className="px-5 py-3 text-right">Student Fare (₦)</th>
-                <th className="px-5 py-3 text-right">Biker Net (Wallet)</th>
+                <th className="px-5 py-3 text-right">Motorcycle (₦)</th>
+                <th className="px-5 py-3 text-right">Tricycle (₦)</th>
+                <th className="px-5 py-3 text-right">Rider Net (-₦10)</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-outline-variant">
               {displayedFares.length === 0 ? (
                 <tr>
-                  <td colSpan={5} className="px-5 py-8 text-center text-on-surface-variant">
+                  <td colSpan={6} className="px-5 py-8 text-center text-on-surface-variant">
                     No fixed fares configured yet.
                   </td>
                 </tr>
               ) : (
                 displayedFares.map((fare) => {
+                  const fallbackTriKobo = fare.tricycleFareKobo ?? fare.fareKobo;
                   const draft = fareDrafts[fare.id] ?? {
                     fareNaira: String(Math.round(fare.fareKobo / 100)),
+                    tricycleFareNaira: String(Math.round(fallbackTriKobo / 100)),
                     estMinutes: String(fare.estMinutes),
                     dirty: false,
                   };
                   const previewFareKobo = Math.round(
                     (Number.parseFloat(draft.fareNaira) || 0) * 100,
                   );
+                  const previewTriKobo = Math.round(
+                    (Number.parseFloat(draft.tricycleFareNaira) || 0) * 100,
+                  );
                   const previewNetKobo = Math.max(0, previewFareKobo - 1000);
+                  const previewTriNetKobo = Math.max(0, previewTriKobo - 1000);
 
                   return (
                     <tr
@@ -1590,7 +1639,7 @@ export default function CampusPlacesAndFaresPage() {
                             type="number"
                             min={10}
                             step={10}
-                            aria-label={`Fixed fare in Naira for ${fare.originZone?.name} to ${fare.destinationZone?.name}`}
+                            aria-label={`Motorcycle fare in Naira for ${fare.originZone?.name} to ${fare.destinationZone?.name}`}
                             value={draft.fareNaira}
                             onChange={(e) =>
                               updateFareDraft(fare.id, 'fareNaira', e.target.value)
@@ -1603,12 +1652,30 @@ export default function CampusPlacesAndFaresPage() {
                           </span>
                         )}
                       </td>
-                      <td className="px-5 py-2.5 text-right font-medium tabular-nums text-primary">
-                        {formatKoboToNaira(previewNetKobo)}
-                        <span className="text-xs text-on-surface-variant font-normal">
-                          {' '}
-                          (-₦10)
-                        </span>
+                      <td className="px-5 py-2.5 text-right">
+                        {isSuperAdmin ? (
+                          <input
+                            type="number"
+                            min={10}
+                            step={10}
+                            aria-label={`Tricycle fare in Naira for ${fare.originZone?.name} to ${fare.destinationZone?.name}`}
+                            value={draft.tricycleFareNaira}
+                            onChange={(e) =>
+                              updateFareDraft(fare.id, 'tricycleFareNaira', e.target.value)
+                            }
+                            className="w-24 h-8 px-2 bg-surface border border-outline-variant rounded-sm text-xs font-semibold text-right tabular-nums focus:outline-none focus:border-primary"
+                          />
+                        ) : (
+                          <span className="font-semibold tabular-nums">
+                            {formatKoboToNaira(fallbackTriKobo)}
+                          </span>
+                        )}
+                      </td>
+                      <td className="px-5 py-2.5 text-right text-xs font-medium tabular-nums text-primary">
+                        <div>Bike: {formatKoboToNaira(previewNetKobo)}</div>
+                        <div className="text-on-surface-variant">
+                          Tri: {formatKoboToNaira(previewTriNetKobo)}
+                        </div>
                       </td>
                     </tr>
                   );
