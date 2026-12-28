@@ -1,7 +1,8 @@
 'use client';
 
-import React, { useEffect, useState } from 'react';
+import React, { useCallback, useEffect, useState } from 'react';
 import { AdminShell } from '@/components/AdminShell';
+import { useRealtime } from '@/components/RealtimeProvider';
 import { apiFetch } from '@/lib/api';
 import { formatKoboToNaira as formatNairaFromKobo } from '@/lib/format';
 
@@ -39,11 +40,17 @@ export default function UsageAnalyticsPage() {
   const [data, setData] = useState<UsageAnalyticsData | null>(null);
   const [error, setError] = useState<string | null>(null);
 
-  useEffect(() => {
+  const loadAnalytics = useCallback(() => {
     apiFetch<UsageAnalyticsData>('/admin/usage-analytics')
       .then(setData)
       .catch((e) => setError(e instanceof Error ? e.message : 'Failed to load usage analytics'));
   }, []);
+
+  useEffect(() => {
+    loadAnalytics();
+  }, [loadAnalytics]);
+
+  useRealtime(['trips', 'gate-qr', 'overview', 'finance'], loadAnalytics);
 
   const kpis = data?.kpis;
   const maxDailyTrips = Math.max(1, ...(data?.dailyTrend.map((d) => d.trips) ?? [1]));

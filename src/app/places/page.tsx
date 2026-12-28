@@ -5,6 +5,7 @@ import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import { EditPencil, Plus, Refresh, Search, Trash, Undo } from 'iconoir-react';
 import { useAdminAuth } from '@/components/AdminAuthProvider';
 import { AdminShell } from '@/components/AdminShell';
+import { useRealtime } from '@/components/RealtimeProvider';
 import type {
   CampusPlaceItem,
   CampusZoneItem,
@@ -189,6 +190,12 @@ export default function CampusPlacesAndFaresPage() {
   useEffect(() => {
     void loadCatalog();
   }, [loadCatalog]);
+
+  useRealtime(['places'], () => {
+    if (!savingPlace && !savingZone && !savingFares && dirtyFareRows.length === 0) {
+      void loadCatalog();
+    }
+  });
 
   const draftCoords = useMemo<LatLngPoint>(() => {
     const lat = Number.parseFloat(placeLat);

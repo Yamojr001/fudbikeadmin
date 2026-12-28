@@ -3,6 +3,7 @@
 import React, { useCallback, useEffect, useState } from 'react';
 import { AdminShell } from '@/components/AdminShell';
 import { useAdminAuth } from '@/components/AdminAuthProvider';
+import { useRealtime } from '@/components/RealtimeProvider';
 import { apiFetch } from '@/lib/api';
 
 interface UserRow {
@@ -71,6 +72,10 @@ export default function UsersManagementPage() {
   useEffect(() => {
     void loadUsers();
   }, [loadUsers]);
+
+  useRealtime(['users', 'bikers', 'overview'], () => {
+    void loadUsers();
+  });
 
   async function handleInviteGateOfficer(e: React.FormEvent) {
     e.preventDefault();

@@ -20,6 +20,7 @@ import {
 import { apiFetch } from '@/lib/api';
 import { useAdminAuth } from './AdminAuthProvider';
 import { BikeLoader } from './BikeLoader';
+import { useRealtime } from './RealtimeProvider';
 
 const NAV_ITEMS = [
   { href: '/dashboard', label: 'Overview', icon: DashboardSpeed },
@@ -67,18 +68,18 @@ export function AdminShell({
     }
   }, [isLoading, user, router]);
 
-  useEffect(() => {
+  const refreshIncidentBadge = React.useCallback(() => {
     if (!user) return;
-    let active = true;
     apiFetch<{ kpis: { openIncidentsCount: number } }>('/admin/overview')
-      .then((data) => {
-        if (active) setOpenIncidentsCount(data.kpis.openIncidentsCount);
-      })
+      .then((data) => setOpenIncidentsCount(data.kpis.openIncidentsCount))
       .catch(() => {});
-    return () => {
-      active = false;
-    };
-  }, [user, pathname]);
+  }, [user]);
+
+  useEffect(() => {
+    refreshIncidentBadge();
+  }, [refreshIncidentBadge, pathname]);
+
+  useRealtime(['incidents', 'overview'], refreshIncidentBadge);
 
   if (isLoading || !user) {
     return (

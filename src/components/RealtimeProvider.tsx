@@ -12,7 +12,9 @@ export type RealtimeTopic =
   | 'bikers'
   | 'incidents'
   | 'finance'
-  | 'places';
+  | 'places'
+  | 'gate-qr'
+  | 'users';
 
 type Listener = (topics: string[]) => void;
 
@@ -64,6 +66,7 @@ export function RealtimeProvider({ children }: { children: React.ReactNode }) {
     socket.on('realtime:changed', (payload: { topics?: string[] }) => {
       emit(payload?.topics?.length ? payload.topics : ['*']);
     });
+    socket.on('catalog:updated', () => emit(['places', 'live-map']));
     socket.on('incident:sos', () => emit(['incidents', 'overview']));
 
     return () => {

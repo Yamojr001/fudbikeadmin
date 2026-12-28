@@ -3,6 +3,7 @@
 import React, { useCallback, useEffect, useState } from 'react';
 import QRCode from 'qrcode';
 import { AdminShell } from '@/components/AdminShell';
+import { useRealtime } from '@/components/RealtimeProvider';
 import { apiFetch, API_BASE_URL } from '@/lib/api';
 
 interface QrBatchSummary {
@@ -204,6 +205,12 @@ export default function GateQrPage() {
     void loadTags();
     void loadGateLogs();
   }, [loadTags, loadGateLogs]);
+
+  useRealtime(['gate-qr', 'bikers'], () => {
+    void loadTags();
+    void loadGateLogs();
+    if (tab === 'link') void searchBikers(bikerSearch);
+  });
 
   useEffect(() => {
     if (tab === 'link') {
