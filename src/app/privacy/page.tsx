@@ -35,9 +35,9 @@ export default function PrivacyPolicyPage() {
               and clearance documents (for verified riders).
             </li>
             <li>
-              <strong>Location Data:</strong> Real-time GPS coordinates during ride requests and
-              active trips (and background GPS for online Biker partners so nearby students can
-              track arrivals and FUD Security can respond to SOS alerts).
+              <strong>Location Data:</strong> Real-time GPS coordinates while the app is open during
+              ride requests, active trips, and while online for dispatch so nearby students can
+              track arrivals and FUD Security can respond to SOS alerts.
             </li>
             <li>
               <strong>Wallet &amp; Transaction Records:</strong> Double-entry kobo ledger records,
@@ -79,6 +79,14 @@ export default function PrivacyPolicyPage() {
             For privacy questions or security inquiries, contact FUD Campus Bike Operations at{' '}
             <span className="font-mono text-on-background">support@phronixai.app</span>.
           </p>
+          <div className="flex flex-wrap gap-4 pt-2 text-xs font-semibold">
+            <Link href="/terms" className="text-primary hover:underline">
+              Terms &amp; Conditions
+            </Link>
+            <Link href="/account-deletion" className="text-primary hover:underline">
+              Account Deletion
+            </Link>
+          </div>
         </section>
       </div>
     </main>

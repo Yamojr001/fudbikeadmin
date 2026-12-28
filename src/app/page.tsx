@@ -436,6 +436,15 @@ export default function PublicLandingPage() {
             <a href="#safety" className="hover:text-white transition-colors">
               Safety
             </a>
+            <Link href="/terms" className="hover:text-white transition-colors">
+              Terms
+            </Link>
+            <Link href="/privacy" className="hover:text-white transition-colors">
+              Privacy
+            </Link>
+            <Link href="/account-deletion" className="hover:text-white transition-colors">
+              Delete Account
+            </Link>
             <Link href={user ? '/dashboard' : '/login'} className="hover:text-accent transition-colors">
               Staff Portal
             </Link>
