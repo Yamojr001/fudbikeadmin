@@ -372,41 +372,100 @@ export default function PublicLandingPage() {
           </div>
         </section>
 
-        {/* Get Started Band */}
+        {/* Get Started / Android App Downloads */}
         <section id="get-started" className="py-16 lg:py-20 bg-background">
-          <div className="max-w-6xl mx-auto px-6 flex flex-col lg:flex-row lg:items-center justify-between gap-8">
-            <div className="max-w-xl">
-              <p className="text-xs font-semibold uppercase tracking-wider text-primary">
-                Get Started
-              </p>
-              <h2 className="font-headline text-2xl sm:text-3xl font-bold text-on-background mt-2">
-                Ready for safer campus rides at FUD?
-              </h2>
-              <p className="text-sm text-on-surface-variant mt-2 leading-relaxed">
-                Available for Federal University Dutse students and FUD Security-verified campus
-                bikers across Dutse, Jigawa State.
-              </p>
-            </div>
-
-            <div className="flex flex-wrap items-center gap-3 shrink-0">
-              <a
-                href="#students"
-                className="px-5 py-3 bg-primary text-on-primary text-sm font-semibold rounded-md hover:bg-primary-dark transition-colors"
-              >
-                Student App
-              </a>
-              <a
-                href="#bikers"
-                className="px-5 py-3 bg-surface border border-outline-variant text-on-surface text-sm font-semibold rounded-md hover:border-primary transition-colors"
-              >
-                Biker App
-              </a>
+          <div className="max-w-6xl mx-auto px-6 flex flex-col gap-8">
+            <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-4">
+              <div className="max-w-xl">
+                <p className="text-xs font-semibold uppercase tracking-wider text-primary">
+                  Download FUD BIKE
+                </p>
+                <h2 className="font-headline text-2xl sm:text-3xl font-bold text-on-background mt-2">
+                  Get the official Android apps for Federal University Dutse.
+                </h2>
+                <p className="text-sm text-on-surface-variant mt-2 leading-relaxed">
+                  Install the lightweight release APK directly on your Android phone (v1.0.0,
+                  arm64-v8a). By installing, you agree to our{' '}
+                  <Link href="/terms" className="text-primary font-semibold hover:underline">
+                    Terms &amp; Conditions
+                  </Link>{' '}
+                  and{' '}
+                  <Link href="/privacy" className="text-primary font-semibold hover:underline">
+                    Privacy Policy
+                  </Link>
+                  .
+                </p>
+              </div>
               <Link
                 href={user ? '/dashboard' : '/login'}
-                className="px-5 py-3 text-sm font-semibold text-primary hover:underline"
+                className="text-sm font-semibold text-primary hover:underline shrink-0"
               >
-                {user ? 'Open Console →' : 'Staff Portal →'}
+                {user ? 'Open Staff Console →' : 'Staff Portal →'}
               </Link>
+            </div>
+
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+              <div className="bg-surface border border-outline-variant rounded-md p-5 flex flex-col justify-between gap-4">
+                <div>
+                  <span className="text-xs font-semibold text-primary">For Students &amp; Staff</span>
+                  <h3 className="font-headline text-lg font-bold text-on-surface mt-1">
+                    FUD Bike Student
+                  </h3>
+                  <p className="text-xs text-on-surface-variant mt-1.5 leading-relaxed">
+                    Book verified motorcycles or tricycles across campus &amp; off-campus zones with
+                    upfront fixed fares, PalmPay wallet funding, live tracking, and 4-digit Trip PIN.
+                  </p>
+                </div>
+                <a
+                  href="/downloads/fud-bike-student.apk"
+                  download="FUD-Bike-Student-v1.0.0.apk"
+                  className="w-full h-10 inline-flex items-center justify-center bg-primary text-on-primary text-xs font-semibold rounded-md hover:bg-primary-dark transition-colors"
+                >
+                  Download Student APK (v1.0.0)
+                </a>
+              </div>
+
+              <div className="bg-surface border border-outline-variant rounded-md p-5 flex flex-col justify-between gap-4">
+                <div>
+                  <span className="text-xs font-semibold text-primary">For Verified Riders</span>
+                  <h3 className="font-headline text-lg font-bold text-on-surface mt-1">
+                    FUD Bike Biker
+                  </h3>
+                  <p className="text-xs text-on-surface-variant mt-1.5 leading-relaxed">
+                    Go online, receive instant campus ride calls, verify passenger Trip PINs, track
+                    daily earnings, and manage your Fee Wallet with PalmPay deposits.
+                  </p>
+                </div>
+                <a
+                  href="/downloads/fud-bike-biker.apk"
+                  download="FUD-Bike-Biker-v1.0.0.apk"
+                  className="w-full h-10 inline-flex items-center justify-center bg-surface border border-primary text-primary text-xs font-semibold rounded-md hover:bg-primary-container transition-colors"
+                >
+                  Download Biker APK (v1.0.0)
+                </a>
+              </div>
+
+              <div className="bg-surface border border-outline-variant rounded-md p-5 flex flex-col justify-between gap-4">
+                <div>
+                  <span className="text-xs font-semibold text-on-surface-variant">
+                    Authorized Security Only
+                  </span>
+                  <h3 className="font-headline text-lg font-bold text-on-surface mt-1">
+                    FUD Gate Security
+                  </h3>
+                  <p className="text-xs text-on-surface-variant mt-1.5 leading-relaxed">
+                    Lightweight QR scanner for FUD Gate officers to verify rider identity, link QR
+                    stickers, and log campus entries and exits. Invite-only login.
+                  </p>
+                </div>
+                <a
+                  href="/downloads/fud-bike-gate.apk"
+                  download="FUD-Gate-Security-v1.0.0.apk"
+                  className="w-full h-10 inline-flex items-center justify-center bg-surface border border-outline-variant text-on-surface text-xs font-semibold rounded-md hover:border-primary transition-colors"
+                >
+                  Download Gate Security APK (v1.0.0)
+                </a>
+              </div>
             </div>
           </div>
         </section>

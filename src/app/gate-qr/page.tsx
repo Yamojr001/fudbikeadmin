@@ -349,15 +349,24 @@ export default function GateQrPage() {
       title="Gate QR & Access Control"
       subtitle="Generate printable bike QR stickers, link them to verified bikers, and log campus gate entries and exits."
       actions={
-        tab === 'stickers' ? (
-          <button
-            type="button"
-            onClick={() => window.print()}
-            className="px-3.5 py-2 rounded-md bg-primary text-on-primary text-sm font-semibold hover:opacity-95"
+        <div className="flex flex-wrap items-center gap-2">
+          <a
+            href="/downloads/fud-bike-gate.apk"
+            download="FUD-Gate-Security-v1.0.0.apk"
+            className="px-3.5 py-2 rounded-md border border-outline-variant bg-surface text-on-surface text-sm font-semibold hover:border-primary"
           >
-            Print Sticker Sheet
-          </button>
-        ) : undefined
+            Download Gate App APK
+          </a>
+          {tab === 'stickers' && (
+            <button
+              type="button"
+              onClick={() => window.print()}
+              className="px-3.5 py-2 rounded-md bg-primary text-on-primary text-sm font-semibold hover:opacity-95"
+            >
+              Print Sticker Sheet
+            </button>
+          )}
+        </div>
       }
     >
       {/* Operational Summary Strip */}
