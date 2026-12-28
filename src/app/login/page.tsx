@@ -14,8 +14,10 @@ function formatCountdown(totalSeconds: number): string {
 
 export default function AdminLoginPage() {
   const router = useRouter();
-  const { requestOtp, verifyOtp, sessionExpiredReason } = useAdminAuth();
+  const { requestOtp, verifyOtp, loginWithPin, sessionExpiredReason } = useAdminAuth();
+  const [authMode, setAuthMode] = useState<'pin' | 'otp'>('pin');
   const [email, setEmail] = useState('superadmin@fudbike.edu.ng');
+  const [pin, setPin] = useState('');
   const [code, setCode] = useState('');
   const [otpSent, setOtpSent] = useState(false);
   const [resendSeconds, setResendSeconds] = useState(0);
@@ -32,12 +34,36 @@ export default function AdminLoginPage() {
     return () => window.clearInterval(timer);
   }, [otpSent, resendSeconds]);
 
+  function switchMode(nextMode: 'pin' | 'otp') {
+    setAuthMode(nextMode);
+    setError(null);
+    setInfo(null);
+    if (nextMode === 'pin') {
+      setOtpSent(false);
+      setResendSeconds(0);
+      setCode('');
+    } else {
+      setPin('');
+    }
+  }
+
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
     setSubmitting(true);
     setError(null);
     setInfo(null);
     try {
+      if (authMode === 'pin') {
+        const cleanedPin = pin.trim();
+        if (!/^\d{4,6}$/.test(cleanedPin)) {
+          setError('Enter your 4 to 6-digit numeric Login PIN.');
+          return;
+        }
+        await loginWithPin(email, cleanedPin);
+        router.replace('/dashboard');
+        return;
+      }
+
       if (!otpSent) {
         const res = await requestOtp(email);
         setOtpSent(true);
@@ -92,11 +118,44 @@ export default function AdminLoginPage() {
 
         <div>
           <h1 className="font-headline text-xl font-bold text-on-background">
-            Sign in with Email OTP
+            {authMode === 'pin' ? 'Sign in with Login PIN' : 'Sign in with Email OTP'}
           </h1>
           <p className="text-sm text-on-surface-variant mt-1">
             Use your authorized FUD Super Admin or Security Division email address.
           </p>
+        </div>
+
+        <div
+          role="tablist"
+          aria-label="Sign-in method"
+          className="grid grid-cols-2 gap-1 p-1 rounded-md bg-background border border-outline-variant"
+        >
+          <button
+            type="button"
+            role="tab"
+            aria-selected={authMode === 'pin'}
+            onClick={() => switchMode('pin')}
+            className={`h-9 rounded text-xs font-semibold transition-colors ${
+              authMode === 'pin'
+                ? 'bg-primary text-on-primary'
+                : 'text-on-surface-variant hover:text-on-surface'
+            }`}
+          >
+            Login PIN
+          </button>
+          <button
+            type="button"
+            role="tab"
+            aria-selected={authMode === 'otp'}
+            onClick={() => switchMode('otp')}
+            className={`h-9 rounded text-xs font-semibold transition-colors ${
+              authMode === 'otp'
+                ? 'bg-primary text-on-primary'
+                : 'text-on-surface-variant hover:text-on-surface'
+            }`}
+          >
+            Email OTP
+          </button>
         </div>
 
         {sessionExpiredReason === 'idle' && !error && !info && (
@@ -125,13 +184,31 @@ export default function AdminLoginPage() {
               required
               value={email}
               onChange={(e) => setEmail(e.target.value)}
-              disabled={otpSent}
+              disabled={authMode === 'otp' && otpSent}
               placeholder="superadmin@fudbike.edu.ng"
               className="w-full h-11 px-3 bg-background border border-outline-variant rounded-md text-sm text-on-surface focus:outline-none focus:border-primary"
             />
           </label>
 
-          {otpSent && (
+          {authMode === 'pin' && (
+            <label className="flex flex-col gap-1.5">
+              <span className="text-xs font-bold text-on-surface">Login PIN (4–6 digits)</span>
+              <input
+                type="password"
+                inputMode="numeric"
+                pattern="[0-9]{4,6}"
+                maxLength={6}
+                required
+                autoComplete="current-password"
+                value={pin}
+                onChange={(e) => setPin(e.target.value.replace(/\D/g, '').slice(0, 6))}
+                placeholder="••••"
+                className="w-full h-11 px-3 bg-background border border-outline-variant rounded-md text-base font-bold tracking-[0.35em] tabular-nums text-on-surface focus:outline-none focus:border-primary"
+              />
+            </label>
+          )}
+
+          {authMode === 'otp' && otpSent && (
             <label className="flex flex-col gap-1.5">
               <span className="text-xs font-bold text-primary">
                 6-Digit OTP sent to {email}
@@ -143,7 +220,7 @@ export default function AdminLoginPage() {
                 maxLength={6}
                 required
                 value={code}
-                onChange={(e) => setCode(e.target.value)}
+                onChange={(e) => setCode(e.target.value.replace(/\D/g, '').slice(0, 6))}
                 placeholder="123456"
                 className="w-full h-11 px-3 bg-background border border-primary rounded-md text-base font-bold tracking-widest tabular-nums text-on-surface focus:outline-none"
               />
@@ -157,12 +234,29 @@ export default function AdminLoginPage() {
           >
             {submitting
               ? 'Please wait...'
-              : otpSent
-                ? 'Verify OTP & Enter Console'
-                : 'Send Verification Code'}
+              : authMode === 'pin'
+                ? 'Sign In with PIN'
+                : otpSent
+                  ? 'Verify OTP & Enter Console'
+                  : 'Send Verification Code'}
           </button>
 
-          {otpSent && (
+          {authMode === 'pin' && (
+            <div className="flex items-center justify-between gap-2 pt-1">
+              <span className="text-xs text-on-surface-variant">
+                First time or forgot PIN?
+              </span>
+              <button
+                type="button"
+                onClick={() => switchMode('otp')}
+                className="text-xs font-semibold text-primary hover:underline"
+              >
+                Sign in with Email OTP
+              </button>
+            </div>
+          )}
+
+          {authMode === 'otp' && otpSent && (
             <div className="flex items-center justify-between gap-2 pt-1">
               <button
                 type="button"

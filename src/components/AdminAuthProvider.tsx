@@ -22,8 +22,11 @@ interface AdminAuthContextValue {
   user: AdminUser | null;
   isLoading: boolean;
   sessionExpiredReason: 'idle' | null;
+  checkAccount: (email: string) => Promise<{ exists: boolean; hasPin: boolean }>;
   requestOtp: (email: string) => Promise<{ resendAfterSeconds: number }>;
   verifyOtp: (email: string, code: string) => Promise<AdminUser>;
+  loginWithPin: (email: string, pin: string) => Promise<AdminUser>;
+  setPin: (pin: string, currentPin?: string) => Promise<void>;
   logout: () => Promise<void>;
   refreshUser: () => Promise<void>;
 }
@@ -123,6 +126,13 @@ export function AdminAuthProvider({ children }: { children: React.ReactNode }) {
     };
   }, [user, expireForInactivity]);
 
+  const checkAccount = useCallback(async (email: string) => {
+    return apiFetch<{ exists: boolean; hasPin: boolean }>('/auth/account/check', {
+      method: 'POST',
+      body: JSON.stringify({ email: email.trim() }),
+    });
+  }, []);
+
   const requestOtp = useCallback(async (email: string) => {
     const res = await apiFetch<{ resendAfterSeconds?: number }>('/auth/email/otp/request', {
       method: 'POST',
@@ -156,6 +166,41 @@ export function AdminAuthProvider({ children }: { children: React.ReactNode }) {
     return res.user;
   }, []);
 
+  const loginWithPin = useCallback(async (email: string, pin: string) => {
+    const res = await apiFetch<{
+      accessToken: string;
+      refreshToken: string;
+      user: AdminUser;
+    }>('/auth/pin/login', {
+      method: 'POST',
+      body: JSON.stringify({
+        email: email.trim(),
+        pin: pin.trim(),
+        deviceId: DEVICE_ID,
+      }),
+    });
+
+    if (res.user.role !== 'SUPER_ADMIN' && res.user.role !== 'SECURITY') {
+      throw new Error('This account does not have FUD Security or Super Admin privileges.');
+    }
+
+    saveAdminTokens(res.accessToken, res.refreshToken);
+    touchAdminActivity();
+    setSessionExpiredReason(null);
+    setUser(res.user);
+    return res.user;
+  }, []);
+
+  const setPin = useCallback(async (pin: string, currentPin?: string) => {
+    await apiFetch<{ hasPin: true }>('/auth/pin/set', {
+      method: 'POST',
+      body: JSON.stringify({
+        pin: pin.trim(),
+        ...(currentPin?.trim() ? { currentPin: currentPin.trim() } : {}),
+      }),
+    });
+  }, []);
+
   const logout = useCallback(async () => {
     clearAdminTokens();
     setUser(null);
@@ -168,8 +213,11 @@ export function AdminAuthProvider({ children }: { children: React.ReactNode }) {
         user,
         isLoading,
         sessionExpiredReason,
+        checkAccount,
         requestOtp,
         verifyOtp,
+        loginWithPin,
+        setPin,
         logout,
         refreshUser,
       }}
