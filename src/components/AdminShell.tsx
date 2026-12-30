@@ -213,20 +213,22 @@ export function AdminShell({
       </aside>
 
       {/* Main Content Workspace (scrolls independently) */}
-      <main className="flex-1 min-w-0 lg:h-screen lg:overflow-y-auto p-6 lg:p-8 flex flex-col gap-6 print:h-auto print:overflow-visible print:p-0 print:gap-0">
-        <header className="flex flex-wrap items-start justify-between gap-4 border-b border-outline-variant pb-4 print:hidden">
-          <div>
-            <h1 className="font-headline text-2xl font-bold text-on-background tracking-tight">
-              {title}
-            </h1>
-            {subtitle && (
-              <p className="text-sm text-on-surface-variant mt-1">{subtitle}</p>
-            )}
-          </div>
-          {actions && <div className="flex items-center gap-2 shrink-0">{actions}</div>}
-        </header>
+      <main className="flex-1 min-w-0 lg:h-screen lg:overflow-y-auto p-6 lg:p-8 print:h-auto print:overflow-visible print:p-0">
+        <div className="flex flex-col gap-6 print:gap-0">
+          <header className="flex flex-wrap items-start justify-between gap-4 border-b border-outline-variant pb-4 print:hidden">
+            <div>
+              <h1 className="font-headline text-2xl font-bold text-on-background tracking-tight">
+                {title}
+              </h1>
+              {subtitle && (
+                <p className="text-sm text-on-surface-variant mt-1">{subtitle}</p>
+              )}
+            </div>
+            {actions && <div className="flex items-center gap-2 shrink-0">{actions}</div>}
+          </header>
 
-        {children}
+          {children}
+        </div>
       </main>
 
       {pinModalOpen && (

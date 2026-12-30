@@ -199,6 +199,7 @@ export default function CampusPlacesMapEditor({
       maxZoom: 20,
       minZoom: 10,
       zoomControl: true,
+      scrollWheelZoom: false,
     });
 
     zonesLayerRef.current = L.layerGroup().addTo(map);
