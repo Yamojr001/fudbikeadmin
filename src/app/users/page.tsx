@@ -20,6 +20,7 @@ interface UserRow {
   verificationStatus: string | null;
   ratingAvg: number | null;
   completedTripsCount: number;
+  walletBalanceKobo: number | null;
 }
 
 interface UsersResponse {
@@ -53,6 +54,13 @@ export default function UsersManagementPage() {
   const [newAdminEmail, setNewAdminEmail] = useState('');
   const [updatingEmail, setUpdatingEmail] = useState(false);
 
+  // Manual wallet credit modal (Super Admin)
+  const [creditTarget, setCreditTarget] = useState<UserRow | null>(null);
+  const [creditAmountNaira, setCreditAmountNaira] = useState('500');
+  const [creditNote, setCreditNote] = useState('Test wallet credit by Super Admin');
+  const [crediting, setCrediting] = useState(false);
+  const [creditModalError, setCreditModalError] = useState<string | null>(null);
+
   const [notice, setNotice] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
 
@@ -73,9 +81,52 @@ export default function UsersManagementPage() {
     void loadUsers();
   }, [loadUsers]);
 
-  useRealtime(['users', 'bikers', 'overview'], () => {
+  useRealtime(['users', 'bikers', 'finance', 'overview'], () => {
     void loadUsers();
   });
+
+  function openCreditModal(user: UserRow) {
+    setCreditTarget(user);
+    setCreditAmountNaira('500');
+    setCreditNote('Test wallet credit by Super Admin');
+    setCreditModalError(null);
+  }
+
+  async function handleSubmitCredit(e: React.FormEvent) {
+    e.preventDefault();
+    if (!creditTarget) return;
+    const amount = Number.parseFloat(creditAmountNaira);
+    if (!Number.isFinite(amount) || amount < 10 || amount > 100000) {
+      setCreditModalError('Enter a valid amount between ₦10 and ₦100,000.');
+      return;
+    }
+    setCrediting(true);
+    setCreditModalError(null);
+    setError(null);
+    setNotice(null);
+    try {
+      const res = await apiFetch<{
+        email: string;
+        creditedKobo: number;
+        newBalanceKobo: number;
+      }>(`/admin/users/${creditTarget.id}/wallet-credit`, {
+        method: 'POST',
+        body: JSON.stringify({
+          amountNaira: amount,
+          ...(creditNote.trim() ? { note: creditNote.trim() } : {}),
+        }),
+      });
+      setCreditTarget(null);
+      setNotice(
+        `Credited ₦${(res.creditedKobo / 100).toLocaleString()} to ${res.email}. New balance: ₦${(res.newBalanceKobo / 100).toLocaleString()}.`,
+      );
+      await loadUsers();
+    } catch (err) {
+      setCreditModalError(err instanceof Error ? err.message : 'Could not credit wallet');
+    } finally {
+      setCrediting(false);
+    }
+  }
 
   async function handleInviteGateOfficer(e: React.FormEvent) {
     e.preventDefault();
@@ -343,6 +394,7 @@ export default function UsersManagementPage() {
               <th className="text-left px-4 py-2.5">User</th>
               <th className="text-left px-4 py-2.5">Role</th>
               <th className="text-left px-4 py-2.5">Details</th>
+              <th className="text-right px-4 py-2.5">Wallet</th>
               <th className="text-left px-4 py-2.5">Status</th>
               <th className="text-left px-4 py-2.5">Joined</th>
               <th className="text-right px-4 py-2.5">Action</th>
@@ -372,6 +424,11 @@ export default function UsersManagementPage() {
                         ? 'PIN configured'
                         : 'Awaiting first PIN setup'}
                 </td>
+                <td className="px-4 py-2.5 text-right font-mono text-xs tabular-nums text-on-background whitespace-nowrap">
+                  {u.walletBalanceKobo !== null
+                    ? `₦${(u.walletBalanceKobo / 100).toLocaleString()}`
+                    : '—'}
+                </td>
                 <td className="px-4 py-2.5">
                   <span
                     className={`px-2 py-0.5 rounded text-xs font-semibold ${
@@ -386,24 +443,140 @@ export default function UsersManagementPage() {
                 <td className="px-4 py-2.5 text-xs text-on-surface-variant whitespace-nowrap">
                   {new Date(u.createdAt).toLocaleDateString()}
                 </td>
-                <td className="px-4 py-2.5 text-right">
-                  {u.role !== 'SUPER_ADMIN' && (
-                    <button
-                      type="button"
-                      onClick={() => void handleToggleStatus(u)}
-                      className={`text-xs font-semibold hover:underline ${
-                        u.status === 'SUSPENDED' ? 'text-primary' : 'text-danger'
-                      }`}
-                    >
-                      {u.status === 'SUSPENDED' ? 'Activate' : 'Suspend'}
-                    </button>
-                  )}
+                <td className="px-4 py-2.5 text-right whitespace-nowrap">
+                  <div className="inline-flex items-center gap-3">
+                    {currentAdmin?.role === 'SUPER_ADMIN' &&
+                      (u.role === 'STUDENT' || u.role === 'BIKER') && (
+                        <button
+                          type="button"
+                          onClick={() => openCreditModal(u)}
+                          className="px-2.5 py-1 rounded bg-primary-container text-on-primary-container text-xs font-semibold hover:bg-primary hover:text-on-primary transition-colors"
+                        >
+                          + Add Credit
+                        </button>
+                      )}
+                    {u.role !== 'SUPER_ADMIN' && (
+                      <button
+                        type="button"
+                        onClick={() => void handleToggleStatus(u)}
+                        className={`text-xs font-semibold hover:underline ${
+                          u.status === 'SUSPENDED' ? 'text-primary' : 'text-danger'
+                        }`}
+                      >
+                        {u.status === 'SUSPENDED' ? 'Activate' : 'Suspend'}
+                      </button>
+                    )}
+                  </div>
                 </td>
               </tr>
             ))}
           </tbody>
         </table>
       </div>
+
+      {/* Add Wallet Credit Modal (Super Admin) */}
+      {creditTarget && (
+        <div
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="credit-wallet-modal-title"
+          className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4"
+        >
+          <div className="w-full max-w-md bg-surface border border-outline-variant rounded-lg p-5 flex flex-col gap-4 shadow-lg">
+            <div>
+              <h2
+                id="credit-wallet-modal-title"
+                className="font-headline text-base font-bold text-on-background"
+              >
+                Add Wallet Credit
+              </h2>
+              <p className="text-xs text-on-surface-variant mt-1">
+                {creditTarget.fullName ?? creditTarget.email} ({creditTarget.role}) · Current
+                balance:{' '}
+                <span className="font-mono font-semibold text-on-background">
+                  ₦{((creditTarget.walletBalanceKobo ?? 0) / 100).toLocaleString()}
+                </span>
+              </p>
+            </div>
+
+            {creditModalError && (
+              <div className="p-3 rounded-md bg-danger-container border border-danger text-xs font-medium text-on-danger-container">
+                {creditModalError}
+              </div>
+            )}
+
+            <form onSubmit={handleSubmitCredit} className="flex flex-col gap-4">
+              <div>
+                <span className="block text-xs font-semibold text-on-surface mb-2">
+                  Quick Amount (₦)
+                </span>
+                <div className="grid grid-cols-5 gap-1.5">
+                  {['100', '200', '500', '1000', '2000'].map((preset) => (
+                    <button
+                      key={preset}
+                      type="button"
+                      onClick={() => setCreditAmountNaira(preset)}
+                      className={`h-9 rounded-md text-xs font-semibold tabular-nums border transition-colors ${
+                        creditAmountNaira === preset
+                          ? 'bg-primary text-on-primary border-primary'
+                          : 'bg-background text-on-surface border-outline-variant hover:border-primary'
+                      }`}
+                    >
+                      ₦{Number(preset).toLocaleString()}
+                    </button>
+                  ))}
+                </div>
+              </div>
+
+              <label className="flex flex-col gap-1.5">
+                <span className="text-xs font-semibold text-on-surface">Custom Amount (₦)</span>
+                <input
+                  type="number"
+                  min={10}
+                  max={100000}
+                  step={10}
+                  required
+                  value={creditAmountNaira}
+                  onChange={(e) => setCreditAmountNaira(e.target.value)}
+                  className="w-full h-10 px-3 bg-background border border-outline-variant rounded-md text-sm font-semibold tabular-nums text-on-surface focus:outline-none focus:border-primary"
+                />
+              </label>
+
+              <label className="flex flex-col gap-1.5">
+                <span className="text-xs font-semibold text-on-surface">Reason / Note</span>
+                <input
+                  type="text"
+                  maxLength={200}
+                  value={creditNote}
+                  onChange={(e) => setCreditNote(e.target.value)}
+                  placeholder="e.g. Test wallet credit"
+                  className="w-full h-10 px-3 bg-background border border-outline-variant rounded-md text-sm text-on-surface focus:outline-none focus:border-primary"
+                />
+              </label>
+
+              <div className="flex items-center justify-end gap-2 pt-1">
+                <button
+                  type="button"
+                  disabled={crediting}
+                  onClick={() => setCreditTarget(null)}
+                  className="h-10 px-4 rounded-md border border-outline-variant text-xs font-semibold text-on-surface hover:bg-background"
+                >
+                  Cancel
+                </button>
+                <button
+                  type="submit"
+                  disabled={crediting}
+                  className="h-10 px-4 rounded-md bg-primary text-on-primary text-xs font-semibold hover:bg-primary-dark disabled:opacity-50"
+                >
+                  {crediting
+                    ? 'Crediting...'
+                    : `Credit ₦${Number(creditAmountNaira || 0).toLocaleString()}`}
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+      )}
     </AdminShell>
   );
 }
