@@ -70,7 +70,7 @@ export default function TermsAndConditionsPage() {
               before a trip is requested.
             </li>
             <li>
-              Wallet deposits made via dedicated PalmPay virtual accounts (Aspfiy) or approved
+              Wallet deposits made via Paystack (Card, Bank Transfer, or USSD) or approved
               payment gateways are recorded in an immutable double-entry ledger.
             </li>
             <li>

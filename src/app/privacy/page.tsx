@@ -41,7 +41,7 @@ export default function PrivacyPolicyPage() {
             </li>
             <li>
               <strong>Wallet &amp; Transaction Records:</strong> Double-entry kobo ledger records,
-              PalmPay/Paystack deposit references, and trip receipts.
+              Paystack deposit references, and trip receipts.
             </li>
             <li>
               <strong>Camera &amp; Gate QR Scans:</strong> Camera access is used strictly for

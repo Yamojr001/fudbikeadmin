@@ -40,7 +40,7 @@ const SHOWCASE_APPS: ShowcaseItem[] = [
     highlights: [
       'Upfront fixed zone-to-zone fares',
       'Live Map ETA & route tracking',
-      'PalmPay virtual account wallet',
+      'Instant Paystack wallet top-up',
       'One-tap SOS to FUD Security',
     ],
     screenTitle: 'Request a Campus Ride',
@@ -66,7 +66,7 @@ const SHOWCASE_APPS: ShowcaseItem[] = [
     highlights: [
       'Instant ride dispatch with ringtone',
       'Break, Prayer & End-of-Day modes',
-      'Automatic PalmPay Fee Wallet top-up',
+      'Instant Paystack Fee Wallet top-up',
       'Shareable trip & ledger receipts',
     ],
     screenTitle: 'Online · Dispatch Ready',
@@ -127,8 +127,8 @@ const HOW_IT_WORKS = [
   },
   {
     index: '04',
-    title: 'Instant PalmPay Wallet or Cash',
-    body: 'Fund your Campus Wallet anytime by transferring from any Nigerian bank to your dedicated PalmPay virtual account, or pay exact cash at drop-off.',
+    title: 'Instant Paystack Wallet or Cash',
+    body: 'Fund your Campus Wallet anytime via Paystack (Card, Bank Transfer, or USSD), or pay exact cash at drop-off.',
     tag: 'Flexible Settlement',
   },
 ];
@@ -161,7 +161,7 @@ const FAQ_ITEMS = [
   {
     question: 'How do I fund my Campus Wallet or Biker Fee Wallet?',
     answer:
-      'Open the Wallet tab and generate your dedicated PalmPay virtual account number. Any transfer from a Nigerian bank app credits your wallet automatically within seconds.',
+      'Open the Wallet tab, pick an amount, and complete checkout securely with Paystack using Card, Bank Transfer, or USSD. Your wallet credits automatically within seconds.',
   },
   {
     question: 'How does FUD Bike verify riders for student safety?',
@@ -348,7 +348,7 @@ export default function PublicLandingPage() {
                   </div>
                   <p className="text-sm sm:text-base text-white/90 leading-relaxed max-w-[36ch]">
                     Fixed zone-to-zone fares, 4-digit Trip PIN verification, live map tracking, and
-                    instant PalmPay wallet funding — built for everyday campus life.
+                    instant Paystack wallet funding — built for everyday campus life.
                   </p>
                 </div>
 
